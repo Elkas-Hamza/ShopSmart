@@ -1,0 +1,60 @@
+@model ShopSmart.Models.CatalogViewModel
+@{
+    ViewData["Title"] = "Product Catalog";
+}
+
+<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+  <h1 class="text-3xl font-bold mb-6">Marketplace Catalog</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <aside class="lg:col-span-3 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-4">
+      <h2 class="font-semibold border-b border-outline-variant pb-2">Filter Products</h2>
+      <form method="get" asp-action="Catalog" class="flex flex-col gap-4 text-sm">
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold text-xs">Category</span>
+          <select name="category" class="border border-outline rounded px-3 py-2">
+            <option value="all" selected="@(Model.SelectedCategory == "all")">All Categories</option>
+            <option value="Electronics" selected="@(Model.SelectedCategory == "Electronics")">Electronics</option>
+            <option value="Home & Kitchen" selected="@(Model.SelectedCategory == "Home & Kitchen")">Home &amp; Kitchen</option>
+            <option value="Leather & Bags" selected="@(Model.SelectedCategory == "Leather & Bags")">Leather &amp; Bags</option>
+            <option value="Office & Tech" selected="@(Model.SelectedCategory == "Office & Tech")">Office &amp; Tech</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold text-xs">Sort By</span>
+          <select name="sort" class="border border-outline rounded px-3 py-2">
+            <option value="featured" selected="@(Model.SortBy == "featured")">Featured</option>
+            <option value="price-asc" selected="@(Model.SortBy == "price-asc")">Price: Low to High</option>
+            <option value="price-desc" selected="@(Model.SortBy == "price-desc")">Price: High to Low</option>
+            <option value="rating-desc" selected="@(Model.SortBy == "rating-desc")">Highest Rated</option>
+          </select>
+        </label>
+        <button type="submit" class="bg-primary text-on-primary py-2 rounded font-semibold">Apply Filters</button>
+      </form>
+    </aside>
+
+    <section class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+      @foreach (var p in Model.Products)
+      {
+        <article class="bg-surface-card border border-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+          <div>
+            <a asp-action="Product" asp-route-id="@p.Id" class="block aspect-square bg-surface border-b border-outline-variant">
+              <img src="@p.ImageUrl" alt="@p.Title" class="w-full h-full object-cover" />
+            </a>
+            <div class="p-4 flex flex-col gap-1">
+              <span class="text-xs font-semibold text-secondary">@p.Seller</span>
+              <a asp-action="Product" asp-route-id="@p.Id" class="font-semibold">@p.Title</a>
+              <p class="text-xs text-on-surface-muted">@p.City · In stock (@p.Stock)</p>
+              <p class="text-lg font-semibold tabular-nums pt-1">@p.Price.ToString("N2") MAD</p>
+            </div>
+          </div>
+          <form asp-action="AddToCart" method="post" class="px-4 pb-4">
+            <input type="hidden" name="productId" value="@p.Id" />
+            <input type="hidden" name="returnUrl" value="/Shop/Catalog" />
+            <button type="submit" class="w-full bg-secondary text-on-secondary py-2 rounded text-sm font-semibold">Add to cart</button>
+          </form>
+        </article>
+      }
+    </section>
+  </div>
+</div>

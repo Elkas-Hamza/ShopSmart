@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ViewData["Title"] — ShopSmart Morocco</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#172B4D',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#EDF0FF',
+            secondary: '#13735C',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E6F4F0',
+            accent: '#E8A34A',
+            'on-accent': '#172B4D',
+            'accent-container': '#FFF4E5',
+            surface: '#F4F6F8',
+            'on-surface': '#172B4D',
+            'surface-card': '#FFFFFF',
+            'on-surface-muted': '#475569',
+            outline: '#CBD5E1',
+            'outline-variant': '#E2E8F0',
+            error: '#BF0715'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+  <div class="bg-primary text-on-primary border-b border-primary">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-1.5 flex items-center justify-between text-xs font-semibold">
+      <span>Nationwide delivery across Morocco (24h–48h)</span>
+      <div class="flex items-center gap-6">
+        <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Sell on ShopSmart</a>
+        <a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin Console</a>
+        <a asp-controller="Shop" asp-action="Account" class="hover:underline">Track order</a>
+        <span class="opacity-80">Currency: MAD</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="bg-surface-card border-b border-outline-variant sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a asp-controller="Shop" asp-action="Index" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-bold">S</span>
+        <div class="flex flex-col">
+          <span class="text-lg font-semibold leading-none">ShopSmart</span>
+          <span class="text-[11px] font-semibold text-on-surface-muted">Morocco Marketplace</span>
+        </div>
+      </a>
+
+      <form asp-controller="Shop" asp-action="Catalog" method="get" class="w-full lg:max-w-xl flex items-center border border-outline rounded-md overflow-hidden">
+        <input type="search" name="q" placeholder="Search products, brands, or Moroccan sellers..." class="w-full border-0 px-4 py-2 text-sm focus:ring-0" />
+        <button type="submit" class="bg-secondary text-on-secondary px-4 py-2 text-sm font-semibold">Search</button>
+      </form>
+
+      <div class="flex items-center gap-4 text-sm font-semibold">
+        <a asp-controller="Shop" asp-action="Account" class="hover:text-secondary">Account</a>
+        <a asp-controller="Shop" asp-action="Cart" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded border border-outline bg-surface-card hover:bg-surface">
+          <span>Cart</span>
+          <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-secondary text-on-secondary text-xs tabular-nums">@(ViewBag.CartCount ?? 0)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    @RenderBody()
+  </main>
+
+  <footer class="bg-primary text-on-primary mt-auto py-10">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <span>© 2026 ShopSmart Morocco SARL · Twin Center, Casablanca · support@shopsmart.ma</span>
+      <div class="flex items-center gap-4">
+        <a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Catalog</a>
+        <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller Portal</a>
+        <a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin Console</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+@model List<ShopSmart.Models.PendingSellerRequest>
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+}
+
+<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Administrator Dashboard</h1>
+      <p class="text-sm text-on-surface-muted">Salma Bennani · Platform Operations &amp; Governance</p>
+    </div>
+    <span class="px-3 py-1 rounded-sm bg-secondary-container text-secondary font-semibold text-xs">System Healthy · 99.98% Uptime</span>
+  </div>
+
+  <div class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-outline-variant font-semibold">Seller Approval Requests</div>
+    <table class="w-full text-left border-collapse text-sm">
+      <thead class="bg-surface border-b border-outline-variant text-xs text-on-surface-muted">
+        <tr>
+          <th class="py-2.5 px-6">Store Name</th>
+          <th class="py-2.5 px-4">City</th>
+          <th class="py-2.5 px-4">RC / ICE</th>
+          <th class="py-2.5 px-4">Status</th>
+          <th class="py-2.5 px-6 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant">
+        @foreach (var req in Model)
+        {
+          <tr>
+            <td class="py-3 px-6 font-semibold">@req.StoreName</td>
+            <td class="py-3 px-4">@req.City</td>
+            <td class="py-3 px-4 font-mono text-xs">@req.IceNumber</td>
+            <td class="py-3 px-4 font-semibold">@req.Status</td>
+            <td class="py-3 px-6 text-right space-x-2">
+              @if (req.Status == "Pending")
+              {
+                <form asp-action="DecideSeller" method="post" class="inline">
+                  <input type="hidden" name="id" value="@req.Id" />
+                  <button type="submit" name="decision" value="Approved" class="px-2.5 py-1 rounded bg-secondary text-on-secondary text-xs font-semibold">Approve</button>
+                  <button type="submit" name="decision" value="Rejected" class="px-2.5 py-1 rounded border border-outline text-error text-xs font-semibold">Reject</button>
+                </form>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

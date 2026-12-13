@@ -1,0 +1,51 @@
+@model List<ShopSmart.Models.CartItem>
+@{
+    ViewData["Title"] = "Checkout";
+    var subtotal = Model.Sum(i => i.Product.Price * i.Quantity);
+    var total = subtotal + (Model.Count > 0 ? 35m : 0m);
+}
+
+<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+  <h1 class="text-3xl font-bold mb-6">Secure Checkout</h1>
+  <form asp-action="PlaceOrder" method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-8 flex flex-col gap-6">
+      <section class="bg-surface-card border border-outline-variant rounded-md p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <h2 class="sm:col-span-2 text-lg font-semibold border-b border-outline-variant pb-2">1. Customer &amp; Shipping</h2>
+        <label class="flex flex-col gap-1 text-xs font-semibold">
+          <span>First name</span>
+          <input type="text" name="firstName" required value="Youssef" class="border border-outline rounded px-3 py-2 text-sm" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold">
+          <span>Last name</span>
+          <input type="text" name="lastName" required value="El Amrani" class="border border-outline rounded px-3 py-2 text-sm" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold">
+          <span>City</span>
+          <select name="city" class="border border-outline rounded px-3 py-2 text-sm">
+            <option>Casablanca</option>
+            <option>Rabat</option>
+            <option>Marrakech</option>
+            <option>Tangier</option>
+            <option>Fes</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold">
+          <span>Payment Method</span>
+          <select name="paymentMethod" class="border border-outline rounded px-3 py-2 text-sm">
+            <option value="CMI">CMI Bank Card</option>
+            <option value="COD">Cash on Delivery (MAD)</option>
+          </select>
+        </label>
+      </section>
+    </div>
+
+    <aside class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-4">
+      <h2 class="text-lg font-semibold border-b border-outline-variant pb-2">Order Summary</h2>
+      <div class="flex justify-between font-bold text-lg">
+        <span>Total to pay</span>
+        <span class="tabular-nums">@total.ToString("N2") MAD</span>
+      </div>
+      <button type="submit" class="w-full bg-secondary text-on-secondary py-2.5 rounded font-semibold text-sm">Place order · @total.ToString("N2") MAD</button>
+    </aside>
+  </form>
+</div>

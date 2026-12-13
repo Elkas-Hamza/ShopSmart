@@ -1,0 +1,73 @@
+@model List<ShopSmart.Models.Product>
+@{
+    ViewData["Title"] = "Seller Dashboard";
+}
+
+<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col gap-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold">Seller Dashboard — Atlas Tech Store</h1>
+      <p class="text-sm text-on-surface-muted">Casablanca · Verified Merchant Portal</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="bg-surface-card border border-outline-variant rounded-md p-5">
+      <div class="text-xs font-semibold text-on-surface-muted">Monthly Revenue</div>
+      <div class="text-2xl font-bold tabular-nums mt-1">148,920 MAD</div>
+    </div>
+    <div class="bg-surface-card border border-outline-variant rounded-md p-5">
+      <div class="text-xs font-semibold text-on-surface-muted">Active Products</div>
+      <div class="text-2xl font-bold tabular-nums mt-1">@Model.Count</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-outline-variant font-semibold">Product Catalog</div>
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-surface border-b border-outline-variant text-xs text-on-surface-muted">
+          <tr>
+            <th class="py-2.5 px-6">Product</th>
+            <th class="py-2.5 px-4">SKU</th>
+            <th class="py-2.5 px-4">Price</th>
+            <th class="py-2.5 px-4">Stock</th>
+            <th class="py-2.5 px-6 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant">
+          @foreach (var p in Model)
+          {
+            <tr>
+              <td class="py-2.5 px-6 font-semibold">@p.Title</td>
+              <td class="py-2.5 px-4 font-mono text-xs">@p.Sku</td>
+              <td class="py-2.5 px-4 tabular-nums">@p.Price.ToString("N2") MAD</td>
+              <td class="py-2.5 px-4 tabular-nums">@p.Stock</td>
+              <td class="py-2.5 px-6 text-right">
+                <form asp-action="DeleteProduct" method="post">
+                  <input type="hidden" name="id" value="@p.Id" />
+                  <button type="submit" class="text-error text-xs font-semibold">Delete</button>
+                </form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <form asp-action="AddProduct" method="post" class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-3">
+      <h2 class="font-semibold border-b border-outline-variant pb-2">Add New Product</h2>
+      <input type="text" name="title" required placeholder="Product title" class="border border-outline rounded px-3 py-2 text-sm" />
+      <select name="category" class="border border-outline rounded px-3 py-2 text-sm">
+        <option>Electronics</option>
+        <option>Office &amp; Tech</option>
+        <option>Home &amp; Kitchen</option>
+      </select>
+      <input type="text" name="sku" placeholder="SKU (e.g. AT-NEW-001)" class="border border-outline rounded px-3 py-2 text-sm font-mono" />
+      <input type="number" name="price" required placeholder="Price (MAD)" class="border border-outline rounded px-3 py-2 text-sm" />
+      <input type="number" name="stock" required placeholder="Stock" class="border border-outline rounded px-3 py-2 text-sm" />
+      <textarea name="description" rows="2" placeholder="Description" class="border border-outline rounded px-3 py-2 text-sm"></textarea>
+      <button type="submit" class="bg-secondary text-on-secondary py-2 rounded font-semibold text-sm">Publish product</button>
+    </form>
+  </div>
+</div>
