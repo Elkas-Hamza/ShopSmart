@@ -79,5 +79,5 @@ C:\Users\USER\AppData\Local\Temp\opencode\shopsmart-original-build\ShopSmart.dll
 C:\Users\USER\AppData\Local\Temp\opencode\shopsmart-original-build\ShopSmart.pdb
 C:\Users\USER\source\repos\ShopSmart\obj\Debug\net10.0\compressed\a6trayc8db-{0}-6qjssiogtb-6qjssiogtb.gz
 C:\Users\USER\source\repos\ShopSmart\bin\Debug\net10.0\Data\catalog.json
-C:\Users\USER\source\repos\ShopSmart\obj\Debug\net10.0\compressed\fq4f8xlc73-{0}-rge6d3zarp-rge6d3zarp.gz
+C:\Users\USER\source\repos\ShopSmart\obj\Debug\net10.0\compressed\fq4f8xlc73-{0}-6vsn6qbi7t-6vsn6qbi7t.gz
 C:\Users\USER\source\repos\ShopSmart\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

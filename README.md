@@ -11,7 +11,7 @@ ShopSmart is an ASP.NET Core MVC marketplace prototype styled from the supplied 
 
 ## Demo catalogue
 
-The app starts with a curated sample of 62 electronics-related products (with a hard cap of 300). The catalogue excludes unrelated general merchandise and is stored locally in `Data/catalog.json`. Product photos are links to Amazon's image CDN, so an internet connection is needed to display them. A local placeholder is shown if an image link is unavailable.
+The app starts with a curated sample of 120 products: 40 each for Atlas Tech Store, Casa Home Appliances and Rabat Digital Hub (with a hard cap of 300). The catalogue excludes unrelated general merchandise and is stored locally in `Data/catalog.json`. Product photos are links to Amazon's image CDN, so an internet connection is needed to display them. A local placeholder is shown if an image link is unavailable.
 
 The imported sample comes from electronics, appliance, office-electronics and mobile-accessory product metadata in the UCSD/McAuley Lab **Amazon Reviews 2023** dataset. It is organized into audio/headphones, cables/connectivity, cameras/security, computers, home appliances, mobile accessories and office electronics. Prices originally recorded in USD are converted using a fixed demo estimate of 10 MAD per USD; they are illustrative, not current prices or a live exchange rate. Promotional prices are also illustrative. Imported records are demo catalogue entries, not verified Moroccan inventory or seller accounts. Review-user IDs and customer accounts are not imported.
 
