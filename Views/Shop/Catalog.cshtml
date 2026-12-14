@@ -1,60 +1,135 @@
 @model ShopSmart.Models.CatalogViewModel
 @{
     ViewData["Title"] = "Product Catalog";
+    var categories = new[] { "Audio & Headphones", "Cables & Connectivity", "Cameras & Security", "Computers & Accessories", "Home Appliances", "Mobile & Accessories", "Office Electronics" };
+    var categoryCounts = ViewBag.CategoryCounts as Dictionary<string, int> ?? new();
+    var sellerCounts = ViewBag.SellerCounts as Dictionary<string, int> ?? new();
+    var pageCount = Math.Max(1, (int)Math.Ceiling(Model.TotalMatching / (double)Model.PageSize));
 }
 
-<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
-  <h1 class="text-3xl font-bold mb-6">Marketplace Catalog</h1>
+<main class="w-full px-2 sm:px-4 lg:px-6 py-gutter-md">
+  <div class="mb-gutter-md">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm text-on-surface-muted">
+      <a asp-action="Index" class="hover:text-primary hover:underline">Home</a><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span><span class="text-on-surface font-medium">Product Catalog</span>
+    </nav>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-xs mt-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface">Marketplace Catalog</h1>
+      <p class="text-body-md text-on-surface-muted">Verified multi-vendor inventory across Morocco · @Model.TotalProducts products</p>
+    </div>
+  </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <aside class="lg:col-span-3 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-4">
-      <h2 class="font-semibold border-b border-outline-variant pb-2">Filter Products</h2>
-      <form method="get" asp-action="Catalog" class="flex flex-col gap-4 text-sm">
-        <label class="flex flex-col gap-1">
-          <span class="font-semibold text-xs">Category</span>
-          <select name="category" class="border border-outline rounded px-3 py-2">
-            <option value="all" selected="@(Model.SelectedCategory == "all")">All Categories</option>
-            <option value="Electronics" selected="@(Model.SelectedCategory == "Electronics")">Electronics</option>
-            <option value="Home & Kitchen" selected="@(Model.SelectedCategory == "Home & Kitchen")">Home &amp; Kitchen</option>
-            <option value="Leather & Bags" selected="@(Model.SelectedCategory == "Leather & Bags")">Leather &amp; Bags</option>
-            <option value="Office & Tech" selected="@(Model.SelectedCategory == "Office & Tech")">Office &amp; Tech</option>
-          </select>
-        </label>
-        <label class="flex flex-col gap-1">
-          <span class="font-semibold text-xs">Sort By</span>
-          <select name="sort" class="border border-outline rounded px-3 py-2">
-            <option value="featured" selected="@(Model.SortBy == "featured")">Featured</option>
-            <option value="price-asc" selected="@(Model.SortBy == "price-asc")">Price: Low to High</option>
-            <option value="price-desc" selected="@(Model.SortBy == "price-desc")">Price: High to Low</option>
-            <option value="rating-desc" selected="@(Model.SortBy == "rating-desc")">Highest Rated</option>
-          </select>
-        </label>
-        <button type="submit" class="bg-primary text-on-primary py-2 rounded font-semibold">Apply Filters</button>
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start">
+    <aside aria-label="Product filters" class="md:col-span-3 bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <div class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-primary" aria-hidden="true">tune</span><h2 class="font-title text-title-md">Filters</h2></div>
+        <a asp-action="Catalog" class="text-label-md text-secondary hover:underline">Reset all</a>
+      </div>
+
+      <form id="catalog-filters" asp-action="Catalog" method="get" class="flex flex-col gap-gutter-md">
+        <input type="hidden" name="q" value="@Model.SearchQuery" />
+        <input type="hidden" name="sort" value="@Model.SortBy" />
+
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="font-label text-label-lg mb-gutter-xs">Category</legend>
+          <label class="flex items-center justify-between gap-gutter-sm py-1 cursor-pointer">
+            <span class="inline-flex items-center gap-gutter-sm"><input type="radio" name="category" value="all" checked="@(Model.SelectedCategory == "all")" onchange="this.form.requestSubmit()" class="text-secondary focus:ring-secondary border-outline" /><span class="text-body-md">All Categories</span></span>
+            <span class="text-label-md text-on-surface-muted tabular-nums">@Model.TotalProducts</span>
+          </label>
+          @foreach (var category in categories)
+          {
+            var count = categoryCounts.GetValueOrDefault(category);
+            <label class="flex items-center justify-between gap-gutter-sm py-1 cursor-pointer">
+              <span class="inline-flex items-center gap-gutter-sm"><input type="radio" name="category" value="@category" checked="@(Model.SelectedCategory.Equals(category, StringComparison.OrdinalIgnoreCase))" onchange="this.form.requestSubmit()" class="text-secondary focus:ring-secondary border-outline" /><span class="text-body-md">@category</span></span>
+              <span class="text-label-md text-on-surface-muted tabular-nums">@count</span>
+            </label>
+          }
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+          <legend class="font-label text-label-lg">Price range (MAD)</legend>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs"><span class="text-label-md text-on-surface-muted">Min</span><input type="number" min="0" name="minPrice" value="@(Model.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")" placeholder="0" onchange="this.form.requestSubmit()" class="w-full border border-outline rounded px-gutter-sm py-gutter-xs text-body-md tabular-nums focus:border-primary focus:ring-primary" /></label>
+            <label class="flex flex-col gap-gutter-xs"><span class="text-label-md text-on-surface-muted">Max</span><input type="number" min="0" name="maxPrice" value="@(Model.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")" placeholder="5000" onchange="this.form.requestSubmit()" class="w-full border border-outline rounded px-gutter-sm py-gutter-xs text-body-md tabular-nums focus:border-primary focus:ring-primary" /></label>
+          </div>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" onclick="setPriceRange(0,750)" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface hover:bg-surface-muted text-label-sm">Under 750 MAD</button>
+            <button type="button" onclick="setPriceRange(750,1500)" class="px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface hover:bg-surface-muted text-label-sm">750–1,500 MAD</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-md">
+          <legend class="font-label text-label-lg mb-gutter-xs">Brand &amp; Seller</legend>
+          @foreach (var seller in Model.Sellers)
+          {
+            <label class="flex items-center justify-between gap-gutter-sm py-1 cursor-pointer">
+              <span class="inline-flex items-center gap-gutter-sm"><input type="checkbox" name="seller" value="@seller.Name" checked="@Model.SelectedSellers.Contains(seller.Name, StringComparer.OrdinalIgnoreCase)" onchange="this.form.requestSubmit()" class="rounded text-secondary focus:ring-secondary border-outline" /><span class="text-body-md">@seller.Name</span></span>
+              <span class="text-label-md text-on-surface-muted tabular-nums">@sellerCounts.GetValueOrDefault(seller.Name)</span>
+            </label>
+          }
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-gutter-xs border-t border-outline-variant pt-gutter-md">
+          <legend class="font-label text-label-lg mb-gutter-xs">Availability &amp; Rating</legend>
+          <label class="flex items-center gap-gutter-sm py-1 cursor-pointer"><input type="checkbox" name="promotionalOnly" value="true" checked="@Model.PromotionalOnly" onchange="this.form.requestSubmit()" class="rounded text-secondary focus:ring-secondary border-outline" /><span class="text-body-md">Promotional offers only</span></label>
+          <label class="flex items-center gap-gutter-sm py-1 cursor-pointer"><input type="checkbox" name="minRating" value="4.8" checked="@(Model.MinimumRating >= 4.8)" onchange="this.form.requestSubmit()" class="rounded text-secondary focus:ring-secondary border-outline" /><span class="text-body-md">4.8★ &amp; above</span></label>
+        </fieldset>
+
+        <button type="submit" class="w-full bg-primary text-on-primary py-gutter-sm rounded font-label text-label-lg">Apply filters</button>
       </form>
     </aside>
 
-    <section class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-      @foreach (var p in Model.Products)
+    <section class="md:col-span-9 flex flex-col gap-gutter-md">
+      <div class="bg-surface-card border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <p class="text-body-md tabular-nums">Showing <strong>@Model.Products.Count</strong> of <strong>@Model.TotalMatching</strong> products</p>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-on-secondary-container text-label-md"><span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span> Verified sellers</span>
+        </div>
+        <form asp-action="Catalog" method="get" class="flex items-center gap-gutter-sm">
+          <input type="hidden" name="category" value="@Model.SelectedCategory" /><input type="hidden" name="q" value="@Model.SearchQuery" />
+          @foreach (var seller in Model.SelectedSellers) { <input type="hidden" name="seller" value="@seller" /> }
+          @if (Model.MinPrice.HasValue) { <input type="hidden" name="minPrice" value="@Model.MinPrice" /> }
+          @if (Model.MaxPrice.HasValue) { <input type="hidden" name="maxPrice" value="@Model.MaxPrice" /> }
+          @if (Model.PromotionalOnly) { <input type="hidden" name="promotionalOnly" value="true" /> }
+          @if (Model.MinimumRating.HasValue) { <input type="hidden" name="minRating" value="@Model.MinimumRating" /> }
+          <label for="sort-select" class="text-label-md text-on-surface-muted whitespace-nowrap">Sort by:</label>
+          <select id="sort-select" name="sort" onchange="this.form.submit()" class="bg-surface-card border border-outline rounded px-gutter-sm py-gutter-xs text-body-md">
+            <option value="featured" selected="@(Model.SortBy == "featured")">Featured</option><option value="price-asc" selected="@(Model.SortBy == "price-asc")">Price: Low to High</option><option value="price-desc" selected="@(Model.SortBy == "price-desc")">Price: High to Low</option><option value="rating-desc" selected="@(Model.SortBy == "rating-desc")">Highest Rated</option>
+          </select>
+        </form>
+      </div>
+
+      @if (Model.Products.Count == 0)
       {
-        <article class="bg-surface-card border border-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
-          <div>
-            <a asp-action="Product" asp-route-id="@p.Id" class="block aspect-square bg-surface border-b border-outline-variant">
-              <img src="@p.ImageUrl" alt="@p.Title" class="w-full h-full object-cover" />
-            </a>
-            <div class="p-4 flex flex-col gap-1">
-              <span class="text-xs font-semibold text-secondary">@p.Seller</span>
-              <a asp-action="Product" asp-route-id="@p.Id" class="font-semibold">@p.Title</a>
-              <p class="text-xs text-on-surface-muted">@p.City · In stock (@p.Stock)</p>
-              <p class="text-lg font-semibold tabular-nums pt-1">@p.Price.ToString("N2") MAD</p>
-            </div>
-          </div>
-          <form asp-action="AddToCart" method="post" class="px-4 pb-4">
-            <input type="hidden" name="productId" value="@p.Id" />
-            <input type="hidden" name="returnUrl" value="/Shop/Catalog" />
-            <button type="submit" class="w-full bg-secondary text-on-secondary py-2 rounded text-sm font-semibold">Add to cart</button>
+        <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg text-center"><h2 class="font-title text-title-md">No products match these filters</h2><p class="text-body-sm text-on-surface-muted mt-gutter-xs">Change your selection or reset all filters.</p><a asp-action="Catalog" class="inline-flex mt-gutter-md text-secondary font-semibold hover:underline">Reset all</a></div>
+      }
+      else
+      {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+          @foreach (var product in Model.Products) { <partial name="_ProductCard" model="product" /> }
+        </div>
+        @if (pageCount > 1)
+        {
+          <form asp-action="Catalog" method="get" class="flex items-center justify-center gap-gutter-md py-gutter-sm">
+            <input type="hidden" name="category" value="@Model.SelectedCategory" /><input type="hidden" name="q" value="@Model.SearchQuery" /><input type="hidden" name="sort" value="@Model.SortBy" />
+            @foreach (var seller in Model.SelectedSellers) { <input type="hidden" name="seller" value="@seller" /> }
+            @if (Model.MinPrice.HasValue) { <input type="hidden" name="minPrice" value="@Model.MinPrice" /> }
+            @if (Model.MaxPrice.HasValue) { <input type="hidden" name="maxPrice" value="@Model.MaxPrice" /> }
+            @if (Model.PromotionalOnly) { <input type="hidden" name="promotionalOnly" value="true" /> }
+            @if (Model.MinimumRating.HasValue) { <input type="hidden" name="minRating" value="@Model.MinimumRating" /> }
+            @if (Model.Page > 1) { <button name="page" value="@(Model.Page - 1)" class="px-gutter-md py-gutter-xs border border-outline rounded bg-surface-card">Previous</button> }
+            <span class="text-body-sm text-on-surface-muted">Page @Model.Page of @pageCount</span>
+            @if (Model.Page < pageCount) { <button name="page" value="@(Model.Page + 1)" class="px-gutter-md py-gutter-xs border border-outline rounded bg-surface-card">Next</button> }
           </form>
-        </article>
+        }
       }
     </section>
   </div>
-</div>
+</main>
+
+<script>
+  function setPriceRange(min, max) {
+    document.querySelector('[name="minPrice"]').value = min;
+    document.querySelector('[name="maxPrice"]').value = max;
+    document.getElementById('catalog-filters').requestSubmit();
+  }
+</script>

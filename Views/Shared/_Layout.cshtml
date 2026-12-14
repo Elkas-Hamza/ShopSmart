@@ -4,86 +4,128 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@ViewData["Title"] — ShopSmart Morocco</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            primary: '#172B4D',
-            'on-primary': '#FFFFFF',
-            'primary-container': '#EDF0FF',
-            secondary: '#13735C',
-            'on-secondary': '#FFFFFF',
-            'secondary-container': '#E6F4F0',
-            accent: '#E8A34A',
-            'on-accent': '#172B4D',
-            'accent-container': '#FFF4E5',
-            surface: '#F4F6F8',
-            'on-surface': '#172B4D',
-            'surface-card': '#FFFFFF',
-            'on-surface-muted': '#475569',
-            outline: '#CBD5E1',
-            'outline-variant': '#E2E8F0',
-            error: '#BF0715'
+            'deep-navy': '#172B4D', 'emerald-green': '#16856B', 'warm-accent': '#E8A34A',
+            'light-background': '#F4F6F8', primary: '#172B4D', 'on-primary': '#FFFFFF',
+            'primary-container': '#EDF0FF', 'on-primary-container': '#172B4D',
+            secondary: '#13735C', 'on-secondary': '#FFFFFF', 'secondary-container': '#E6F4F0',
+            'on-secondary-container': '#00382B', accent: '#E8A34A', 'on-accent': '#172B4D',
+            'accent-container': '#FFF4E5', 'on-accent-container': '#472A00',
+            surface: '#F4F6F8', 'on-surface': '#172B4D', 'surface-card': '#FFFFFF',
+            'on-surface-card': '#172B4D', 'surface-muted': '#E9EDF2',
+            'on-surface-muted': '#475569', 'on-surface-variant': '#526075',
+            outline: '#CBD5E1', 'outline-variant': '#E2E8F0',
+            success: '#13735C', warning: '#B45309', error: '#BF0715'
+          },
+          fontFamily: {
+            display: ['Inter', 'sans-serif'], headline: ['Inter', 'sans-serif'],
+            title: ['Inter', 'sans-serif'], body: ['Inter', 'sans-serif'],
+            label: ['Inter', 'sans-serif'], mono: ['Red Hat Mono', 'monospace']
+          },
+          borderRadius: { sm: '4px', DEFAULT: '6px', md: '8px', lg: '12px' },
+          spacing: {
+            'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px',
+            'gutter-lg': '24px', 'gutter-xl': '32px', section: '40px',
+            'page-margin': '24px'
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px' }],
+            'body-md': ['14px', { lineHeight: '20px' }],
+            'body-sm': ['13px', { lineHeight: '18px' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }]
           }
         }
       }
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1; overflow:hidden; white-space:nowrap; direction:ltr; vertical-align:middle; }
+    [hidden] { display:none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .max-w-7xl { max-width:none !important; }
+  </style>
 </head>
-<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col" style="font-family: 'Plus Jakarta Sans', sans-serif;">
-  <div class="bg-primary text-on-primary border-b border-primary">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-1.5 flex items-center justify-between text-xs font-semibold">
-      <span>Nationwide delivery across Morocco (24h–48h)</span>
-      <div class="flex items-center gap-6">
+<body class="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
+  <div class="bg-primary text-on-primary">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-md text-label-md">
+      <span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span> Nationwide delivery across Morocco (24h–48h)</span>
+      <div class="hidden sm:flex items-center gap-gutter-lg">
         <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Sell on ShopSmart</a>
-        <a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin Console</a>
         <a asp-controller="Shop" asp-action="Account" class="hover:underline">Track order</a>
-        <span class="opacity-80">Currency: MAD</span>
+        <span>Currency: MAD</span>
       </div>
     </div>
   </div>
 
-  <header class="bg-surface-card border-b border-outline-variant sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <a asp-controller="Shop" asp-action="Index" class="flex items-center gap-2">
-        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-bold">S</span>
-        <div class="flex flex-col">
-          <span class="text-lg font-semibold leading-none">ShopSmart</span>
-          <span class="text-[11px] font-semibold text-on-surface-muted">Morocco Marketplace</span>
-        </div>
+  <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-wrap md:flex-nowrap items-center justify-between gap-gutter-md">
+      <a asp-controller="Shop" asp-action="Index" class="flex items-center gap-gutter-sm shrink-0" aria-label="ShopSmart home">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7L6 3H18L20 7V19C20 20.1 19.1 21 18 21H6C4.9 21 4 20.1 4 19V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11C9 12.6569 10.3431 14 12 14C13.6569 14 15 12.6569 15 11" stroke="#E8A34A" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-headline-sm leading-none">ShopSmart</span>
+          <span class="text-label-sm text-on-surface-muted">Morocco Marketplace</span>
+        </span>
       </a>
 
-      <form asp-controller="Shop" asp-action="Catalog" method="get" class="w-full lg:max-w-xl flex items-center border border-outline rounded-md overflow-hidden">
-        <input type="search" name="q" placeholder="Search products, brands, or Moroccan sellers..." class="w-full border-0 px-4 py-2 text-sm focus:ring-0" />
-        <button type="submit" class="bg-secondary text-on-secondary px-4 py-2 text-sm font-semibold">Search</button>
+      <form asp-controller="Shop" asp-action="Catalog" method="get" role="search" class="order-3 md:order-2 w-full md:max-w-xl flex items-center border border-outline rounded-md overflow-hidden focus-within:border-primary">
+        <input type="search" name="q" value="@Context.Request.Query["q"]" aria-label="Search products" placeholder="Search products, brands, or Moroccan sellers..." class="w-full border-0 px-gutter-md py-gutter-sm text-body-md focus:ring-0" />
+        <button type="submit" aria-label="Search" class="bg-secondary text-on-secondary px-gutter-md py-gutter-sm hover:bg-secondary/90"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
       </form>
 
-      <div class="flex items-center gap-4 text-sm font-semibold">
-        <a asp-controller="Shop" asp-action="Account" class="hover:text-secondary">Account</a>
-        <a asp-controller="Shop" asp-action="Cart" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded border border-outline bg-surface-card hover:bg-surface">
-          <span>Cart</span>
-          <span class="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-secondary text-on-secondary text-xs tabular-nums">@(ViewBag.CartCount ?? 0)</span>
+      <div class="order-2 md:order-3 flex items-center gap-gutter-sm shrink-0">
+        <a asp-controller="Shop" asp-action="Account" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded hover:bg-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span><span class="hidden sm:inline text-label-lg">Account</span>
+        </a>
+        <a asp-controller="Shop" asp-action="Cart" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface">
+          <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span><span class="text-label-lg">Cart</span>
+          <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary text-label-sm tabular-nums">@(ViewBag.CartCount ?? 0)</span>
         </a>
       </div>
     </div>
+
+    <nav aria-label="Main categories" class="bg-surface border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex items-center gap-gutter-lg overflow-x-auto py-gutter-sm text-body-md whitespace-nowrap">
+        <a asp-controller="Shop" asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-primary font-semibold"><span class="material-symbols-outlined" aria-hidden="true">menu</span> All Categories</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Audio & Headphones" class="text-on-surface-muted hover:text-primary">Audio &amp; Headphones</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Computers & Accessories" class="text-on-surface-muted hover:text-primary">Computers</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Mobile & Accessories" class="text-on-surface-muted hover:text-primary">Mobile</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Cables & Connectivity" class="text-on-surface-muted hover:text-primary">Cables &amp; Connectivity</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Home Appliances" class="text-on-surface-muted hover:text-primary">Home Appliances</a>
+        <a asp-controller="Shop" asp-action="Catalog" asp-route-sort="rating-desc" class="text-secondary font-semibold">Best Sellers</a>
+        <a asp-controller="Shop" asp-action="Index" asp-fragment="featured-sellers" class="text-on-surface-muted hover:text-primary">Verified Sellers</a>
+      </div>
+    </nav>
   </header>
 
-  <main class="flex-1">
-    @RenderBody()
-  </main>
+  <main class="flex-1">@RenderBody()</main>
 
-  <footer class="bg-primary text-on-primary mt-auto py-10">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
-      <span>© 2026 ShopSmart Morocco SARL · Twin Center, Casablanca · support@shopsmart.ma</span>
-      <div class="flex items-center gap-4">
-        <a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Catalog</a>
-        <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller Portal</a>
-        <a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin Console</a>
-      </div>
+  <footer class="bg-primary text-on-primary mt-section">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl text-body-sm">
+      <div><a asp-controller="Shop" asp-action="Index" class="font-headline text-headline-sm">ShopSmart Morocco</a><p class="mt-gutter-sm text-on-primary/80">A marketplace connecting shoppers with independent Moroccan sellers.</p></div>
+      <div><h2 class="font-semibold mb-gutter-sm">Shop</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Product catalog</a></li><li><a asp-controller="Shop" asp-action="Account" class="hover:underline">Order tracking</a></li><li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Sell on ShopSmart</a></li></ul></div>
+      <div><h2 class="font-semibold mb-gutter-sm">Marketplace</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller portal</a></li><li><a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin console</a></li><li class="text-on-primary/70">Prices in Moroccan dirhams (MAD)</li></ul></div>
     </div>
+    <div class="border-t border-on-primary/20 py-gutter-md text-center text-label-sm text-on-primary/70">© 2026 ShopSmart Morocco · Demo marketplace</div>
   </footer>
 </body>
 </html>

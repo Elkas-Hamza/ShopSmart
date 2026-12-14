@@ -1,11 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "4KXrAFue8K4=",
+  "dgSpecHash": "JitiONh44m4=",
   "success": true,
-  "projectFilePath": "/home/cinnamon/RiderProjects/ShopSmart/ShopSmart.csproj",
+  "projectFilePath": "C:\\Users\\USER\\source\\repos\\ShopSmart\\ShopSmart.csproj",
   "expectedPackageFiles": [
-    "/home/cinnamon/.nuget/packages/microsoft.netcore.platforms/8.0.0-preview.7.23375.6/microsoft.netcore.platforms.8.0.0-preview.7.23375.6.nupkg.sha512",
-    "/home/cinnamon/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.14/microsoft.aspnetcore.app.ref.10.0.14.nupkg.sha512"
+    "C:\\Users\\USER\\.nuget\\packages\\microsoft.netcore.platforms\\8.0.0-preview.7.23375.6\\microsoft.netcore.platforms.8.0.0-preview.7.23375.6.nupkg.sha512"
   ],
   "logs": []
 }

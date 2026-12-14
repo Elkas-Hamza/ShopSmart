@@ -8,60 +8,65 @@ build_property.ProjectTypeGuids =
 build_property.InvariantGlobalization = 
 build_property.PlatformNeutralAssembly = 
 build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = ShopSmart
 build_property.RootNamespace = ShopSmart
-build_property.ProjectDir = /home/cinnamon/RiderProjects/ShopSmart/
+build_property.ProjectDir = C:\Users\USER\source\repos\ShopSmart\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
-build_property.RazorLangVersion = 9.0
+build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = /home/cinnamon/RiderProjects/ShopSmart
+build_property.MSBuildProjectDirectory = C:\Users\USER\source\repos\ShopSmart
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Portals/Admin.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUG9ydGFscy9BZG1pbi5jc2h0bWw=
+[C:/Users/USER/source/repos/ShopSmart/Views/Portals/Admin.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9ydGFsc1xBZG1pbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Portals/Seller.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUG9ydGFscy9TZWxsZXIuY3NodG1s
+[C:/Users/USER/source/repos/ShopSmart/Views/Portals/Seller.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9ydGFsc1xTZWxsZXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shared/_Layout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+[C:/Users/USER/source/repos/ShopSmart/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Account.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9BY2NvdW50LmNzaHRtbA==
+[C:/Users/USER/source/repos/ShopSmart/Views/Shared/_ProductCard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Qcm9kdWN0Q2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Cart.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9DYXJ0LmNzaHRtbA==
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Account.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxBY2NvdW50LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Catalog.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9DYXRhbG9nLmNzaHRtbA==
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Cart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxDYXJ0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Checkout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9DaGVja291dC5jc2h0bWw=
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Catalog.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxDYXRhbG9nLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9JbmRleC5jc2h0bWw=
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Checkout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxDaGVja291dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/Shop/Product.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hvcC9Qcm9kdWN0LmNzaHRtbA==
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/_ViewImports.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+[C:/Users/USER/source/repos/ShopSmart/Views/Shop/Product.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hvcFxQcm9kdWN0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/cinnamon/RiderProjects/ShopSmart/Views/_ViewStart.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+[C:/Users/USER/source/repos/ShopSmart/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/USER/source/repos/ShopSmart/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

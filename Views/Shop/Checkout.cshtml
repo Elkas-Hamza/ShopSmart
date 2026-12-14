@@ -2,50 +2,60 @@
 @{
     ViewData["Title"] = "Checkout";
     var subtotal = Model.Sum(i => i.Product.Price * i.Quantity);
-    var total = subtotal + (Model.Count > 0 ? 35m : 0m);
+    var shipping = Model.Count > 0 ? 35m : 0m;
+    var total = subtotal + shipping;
 }
 
-<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
-  <h1 class="text-3xl font-bold mb-6">Secure Checkout</h1>
-  <form asp-action="PlaceOrder" method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <div class="lg:col-span-8 flex flex-col gap-6">
-      <section class="bg-surface-card border border-outline-variant rounded-md p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <h2 class="sm:col-span-2 text-lg font-semibold border-b border-outline-variant pb-2">1. Customer &amp; Shipping</h2>
-        <label class="flex flex-col gap-1 text-xs font-semibold">
-          <span>First name</span>
-          <input type="text" name="firstName" required value="Youssef" class="border border-outline rounded px-3 py-2 text-sm" />
-        </label>
-        <label class="flex flex-col gap-1 text-xs font-semibold">
-          <span>Last name</span>
-          <input type="text" name="lastName" required value="El Amrani" class="border border-outline rounded px-3 py-2 text-sm" />
-        </label>
-        <label class="flex flex-col gap-1 text-xs font-semibold">
-          <span>City</span>
-          <select name="city" class="border border-outline rounded px-3 py-2 text-sm">
-            <option>Casablanca</option>
-            <option>Rabat</option>
-            <option>Marrakech</option>
-            <option>Tangier</option>
-            <option>Fes</option>
-          </select>
-        </label>
-        <label class="flex flex-col gap-1 text-xs font-semibold">
-          <span>Payment Method</span>
-          <select name="paymentMethod" class="border border-outline rounded px-3 py-2 text-sm">
-            <option value="CMI">CMI Bank Card</option>
-            <option value="COD">Cash on Delivery (MAD)</option>
-          </select>
-        </label>
-      </section>
-    </div>
-
-    <aside class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-4">
-      <h2 class="text-lg font-semibold border-b border-outline-variant pb-2">Order Summary</h2>
-      <div class="flex justify-between font-bold text-lg">
-        <span>Total to pay</span>
-        <span class="tabular-nums">@total.ToString("N2") MAD</span>
+<div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted mb-gutter-md"><a asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><a asp-action="Cart" class="hover:underline">Cart</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Checkout</span></nav>
+  <div class="mb-gutter-lg"><h1 class="font-headline text-headline-lg">Secure checkout</h1><p class="text-body-md text-on-surface-muted mt-1">Review your details before placing your order.</p></div>
+  @if (Model.Count == 0)
+  {
+    <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg"><p class="font-title text-title-md">Your cart is empty.</p><a asp-action="Catalog" class="inline-flex mt-gutter-sm text-secondary font-semibold hover:underline">Browse catalogue</a></div>
+  }
+  else
+  {
+    <form asp-action="PlaceOrder" method="post" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start">
+      <div class="md:col-span-8 flex flex-col gap-gutter-md">
+        <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+          <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm mb-gutter-md">1. Customer information</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>First name</span><input type="text" name="firstName" required autocomplete="given-name" placeholder="First name" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>Last name</span><input type="text" name="lastName" required autocomplete="family-name" placeholder="Last name" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>Phone number</span><input type="tel" name="phone" required autocomplete="tel" placeholder="+212 6..." class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>Email address</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+          </div>
+        </section>
+        <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+          <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm mb-gutter-md">2. Shipping address</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="sm:col-span-2 flex flex-col gap-gutter-xs text-label-md"><span>Street address</span><input type="text" name="address" required autocomplete="street-address" placeholder="Street and building" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>City</span><select name="city" required class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md"><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Agadir</option></select></label>
+            <label class="flex flex-col gap-gutter-xs text-label-md"><span>Delivery notes (optional)</span><input type="text" name="deliveryNotes" placeholder="Apartment, landmark..." class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+          </div>
+        </section>
+        <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+          <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm mb-gutter-md">3. Payment method</h2>
+          <div class="space-y-gutter-sm">
+            <label class="flex items-start gap-gutter-sm border border-outline-variant rounded-md p-gutter-md cursor-pointer"><input type="radio" name="paymentMethod" value="COD" checked class="mt-1 text-secondary focus:ring-secondary" /><span><span class="block font-semibold text-body-md">Cash on delivery</span><span class="block text-body-sm text-on-surface-muted mt-1">Pay when your order arrives.</span></span></label>
+            <label class="flex items-start gap-gutter-sm border border-outline-variant rounded-md p-gutter-md cursor-pointer"><input type="radio" name="paymentMethod" value="CMI" class="mt-1 text-secondary focus:ring-secondary" /><span><span class="block font-semibold text-body-md">Bank card (CMI)</span><span class="block text-body-sm text-on-surface-muted mt-1">Demo checkout only; no card details are collected.</span></span></label>
+          </div>
+        </section>
       </div>
-      <button type="submit" class="w-full bg-secondary text-on-secondary py-2.5 rounded font-semibold text-sm">Place order · @total.ToString("N2") MAD</button>
-    </aside>
-  </form>
+      <aside class="md:col-span-4 bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm">Order summary</h2>
+        <div class="space-y-gutter-sm max-h-64 overflow-auto">
+          @foreach (var item in Model)
+          {
+            <div class="flex items-center gap-gutter-sm"><img src="@item.Product.ImageUrl" alt="" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-12 h-12 rounded border border-outline-variant object-contain p-1" /><div class="min-w-0 flex-1"><p class="text-body-sm font-semibold line-clamp-1">@item.Product.Title</p><p class="text-label-sm text-on-surface-muted">Qty @item.Quantity</p></div><span class="text-body-sm font-semibold tabular-nums">@((item.Product.Price * item.Quantity).ToString("N0"))</span></div>
+          }
+        </div>
+        <div class="flex justify-between text-body-sm border-t border-outline-variant pt-gutter-md"><span class="text-on-surface-muted">Subtotal</span><span class="tabular-nums">@subtotal.ToString("N0") MAD</span></div>
+        <div class="flex justify-between text-body-sm"><span class="text-on-surface-muted">Shipping</span><span class="tabular-nums">@shipping.ToString("N0") MAD</span></div>
+        <div class="flex justify-between font-bold text-title-md border-t border-outline-variant pt-gutter-md"><span>Total to pay</span><span class="tabular-nums">@total.ToString("N0") MAD</span></div>
+        <button type="submit" class="w-full bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Place order · @total.ToString("N0") MAD</button>
+        <p class="text-label-sm text-on-surface-muted text-center">This prototype does not process real payments.</p>
+      </aside>
+    </form>
+  }
 </div>

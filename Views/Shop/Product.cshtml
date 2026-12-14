@@ -1,27 +1,159 @@
 @model ShopSmart.Models.Product
 @{
     ViewData["Title"] = Model.Title;
+    var related = ViewBag.Related as List<ShopSmart.Models.Product> ?? new();
+    var gallery = Model.ImageUrls.Where(url => !string.IsNullOrWhiteSpace(url)).Distinct().Take(4).ToList();
+    if (gallery.Count == 0 && !string.IsNullOrWhiteSpace(Model.ImageUrl)) { gallery.Add(Model.ImageUrl); }
+    var sellerCode = string.Concat(Model.Seller.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
 }
 
-<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
-  <div class="bg-surface-card border border-outline-variant rounded-md p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-    <div class="lg:col-span-6 aspect-square bg-surface border border-outline-variant rounded-md overflow-hidden">
-      <img src="@Model.ImageUrl" alt="@Model.Title" class="w-full h-full object-cover" />
-    </div>
-    <div class="lg:col-span-6 flex flex-col gap-5">
-      <div>
-        <span class="text-xs font-semibold text-secondary">@Model.Category · SKU: @Model.Sku</span>
-        <h1 class="text-3xl font-bold mt-1">@Model.Title</h1>
-        <p class="text-sm text-on-surface-muted mt-1">@Model.Rating.ToString("0.0") ★ (@Model.ReviewCount reviews) · @Model.Seller (@Model.City)</p>
+<main class="w-full px-2 sm:px-4 lg:px-6 py-gutter-sm flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-gutter-xs text-body-sm text-on-surface-muted">
+    <a asp-action="Index" class="hover:text-primary hover:underline">Home</a><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+    <a asp-action="Catalog" asp-route-category="@Model.Category" class="hover:text-primary hover:underline">@Model.Category</a><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+    <span class="text-on-surface font-medium truncate max-w-[60vw]">@Model.Title</span>
+  </nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-md lg:p-gutter-lg">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg xl:gap-gutter-xl items-start">
+      <div class="md:col-span-6 flex flex-col gap-gutter-sm">
+        <div class="relative aspect-square bg-white border border-outline-variant rounded-md overflow-hidden">
+          <img id="main-product-image" src="@Model.ImageUrl" alt="@Model.Title" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-gutter-md" />
+          @if (Model.DiscountPercent is > 0) { <span class="absolute top-gutter-md left-gutter-md px-gutter-sm py-gutter-xs rounded-sm bg-accent text-on-accent text-label-md font-semibold">-@Model.DiscountPercent%</span> }
+        </div>
+        @if (gallery.Count > 1)
+        {
+          <div class="grid grid-cols-4 gap-gutter-sm">
+            @foreach (var image in gallery)
+            {
+              <button type="button" onclick="selectProductImage(this)" class="gallery-thumb aspect-square rounded border border-outline-variant hover:border-primary bg-white overflow-hidden">
+                <img src="@image" alt="@(Model.Title) product view" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-1" />
+              </button>
+            }
+          </div>
+        }
       </div>
-      <div class="text-3xl font-bold tabular-nums">@Model.Price.ToString("N2") MAD</div>
-      <p class="text-sm text-on-surface-muted leading-relaxed">@Model.Description</p>
-      <form asp-action="AddToCart" method="post" class="flex items-center gap-4">
-        <input type="hidden" name="productId" value="@Model.Id" />
-        <input type="hidden" name="returnUrl" value="/Shop/Cart" />
-        <input type="number" name="quantity" value="1" min="1" max="@Model.Stock" class="w-20 border border-outline rounded px-3 py-2 text-center tabular-nums" />
-        <button type="submit" class="flex-1 bg-secondary text-on-secondary py-2.5 px-6 rounded font-semibold text-sm">Add to cart</button>
-      </form>
+
+      <div class="md:col-span-6 flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="text-label-md font-semibold text-secondary">@Model.Category</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted">SKU: @Model.Sku</span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-on-surface line-clamp-2">@Model.Title</h1>
+          @if (!string.IsNullOrWhiteSpace(Model.Brand)) { <p class="text-body-sm text-on-surface-muted">Brand: <strong class="text-on-surface">@Model.Brand</strong></p> }
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs text-body-sm">
+            <span class="inline-flex items-center gap-gutter-xs text-accent"><span class="material-symbols-outlined" aria-hidden="true">star</span><strong class="text-on-surface">@Model.Rating.ToString("0.0")</strong></span>
+            <span class="text-on-surface-muted">(@Model.ReviewCount ratings)</span>
+            @if (Model.IsDemo) { <span class="px-gutter-xs py-1 bg-surface-muted rounded-sm text-label-sm text-on-surface-muted">Sample listing</span> }
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-baseline gap-gutter-sm">
+            <span class="font-headline text-display-md-mobile md:text-display-md font-bold tabular-nums">@Model.Price.ToString("N2") MAD</span>
+            @if (Model.OriginalPrice.HasValue)
+            {
+              <span class="text-body-lg text-on-surface-muted line-through tabular-nums">@Model.OriginalPrice.Value.ToString("N0") MAD</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-accent-container text-on-accent-container text-label-md">Save @((Model.OriginalPrice.Value - Model.Price).ToString("N0")) MAD</span>
+            }
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-on-secondary-container text-label-md"><span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>In stock (@Model.Stock available)</span>
+            <span class="text-body-sm text-on-surface-muted">Dispatched from @Model.City</span>
+          </div>
+        </div>
+
+        <p class="text-body-md leading-6 text-on-surface-variant">@Model.Description</p>
+
+        <form asp-action="AddToCart" method="post" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm pt-gutter-xs">
+          <input type="hidden" name="productId" value="@Model.Id" /><input type="hidden" name="returnUrl" value="/Shop/Cart" />
+          <div class="inline-flex items-center border border-outline rounded bg-surface-card self-start">
+            <button type="button" onclick="changeQuantity(-1)" aria-label="Decrease quantity" class="w-10 h-10 flex items-center justify-center hover:bg-surface"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
+            <input id="product-quantity" type="number" name="quantity" value="1" min="1" max="@Model.Stock" aria-label="Quantity" class="w-12 border-0 p-0 text-center text-label-lg tabular-nums focus:ring-0" />
+            <button type="button" onclick="changeQuantity(1)" aria-label="Increase quantity" class="w-10 h-10 flex items-center justify-center hover:bg-surface"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
+          </div>
+          <button type="submit" class="flex-1 inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary hover:bg-secondary/90 px-gutter-lg py-gutter-sm rounded font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>Add to cart</button>
+          <button type="button" aria-label="Save to wishlist" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-outline hover:bg-surface"><span class="material-symbols-outlined" aria-hidden="true">favorite_border</span><span class="font-label text-label-lg">Save</span></button>
+        </form>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center font-semibold shrink-0">@sellerCode</span>
+            <div class="min-w-0"><div class="flex flex-wrap items-center gap-gutter-xs"><strong class="font-title text-title-md">@Model.Seller</strong><span class="inline-flex items-center gap-1 px-gutter-xs py-1 rounded-sm bg-secondary-container text-secondary text-label-sm"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>Verified</span></div><p class="text-body-sm text-on-surface-muted">@Model.City · ShopSmart marketplace seller</p></div>
+          </div>
+          <a asp-action="Catalog" asp-route-seller="@Model.Seller" class="text-label-md text-secondary hover:underline shrink-0">Visit store</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm text-body-sm text-on-surface-muted">
+          <div class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-secondary" aria-hidden="true">local_shipping</span>Delivery across Morocco (24h–48h)</div>
+          <div class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-secondary" aria-hidden="true">assignment_return</span>14-day returns</div>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+  </section>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-md lg:p-gutter-lg">
+    <div class="border-b border-outline-variant pb-gutter-sm mb-gutter-md flex flex-wrap gap-gutter-lg">
+      <button type="button" onclick="showProductTab('specs',this)" class="product-tab text-label-lg text-primary border-b-2 border-secondary pb-gutter-sm -mb-gutter-sm">Product details</button>
+      <button type="button" onclick="showProductTab('description',this)" class="product-tab text-label-lg text-on-surface-muted pb-gutter-sm -mb-gutter-sm">Description</button>
+      <button type="button" onclick="showProductTab('shipping',this)" class="product-tab text-label-lg text-on-surface-muted pb-gutter-sm -mb-gutter-sm">Shipping &amp; returns</button>
+    </div>
+    <div id="tab-specs" class="grid grid-cols-1 md:grid-cols-2 gap-x-gutter-xl">
+      <dl class="divide-y divide-outline-variant text-body-md">
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">Category</dt><dd class="text-right">@Model.Category</dd></div>
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">Brand</dt><dd class="text-right">@(string.IsNullOrWhiteSpace(Model.Brand) ? "—" : Model.Brand)</dd></div>
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">Seller</dt><dd class="text-right">@Model.Seller</dd></div>
+      </dl>
+      <dl class="divide-y divide-outline-variant text-body-md">
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">SKU</dt><dd class="font-mono text-label-sm text-right">@Model.Sku</dd></div>
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">Availability</dt><dd class="text-right">@(Model.Stock > 0 ? "In stock" : "Unavailable")</dd></div>
+        <div class="py-gutter-sm flex justify-between gap-gutter-md"><dt class="text-on-surface-muted">Rating</dt><dd class="text-right">★ @Model.Rating.ToString("0.0") (@Model.ReviewCount)</dd></div>
+      </dl>
+    </div>
+    <div id="tab-description" class="hidden text-body-md leading-6 text-on-surface-variant">@Model.Description</div>
+    <div id="tab-shipping" class="hidden text-body-md leading-6 text-on-surface-variant">Delivery is available across Morocco. Delivery timing and return terms are shown as prototype information; confirm details with the seller.</div>
+  </section>
+
+  @if (related.Count > 0)
+  {
+    <section>
+      <div class="flex items-center justify-between mb-gutter-sm"><h2 class="font-headline text-headline-md">Related products</h2><a asp-action="Catalog" asp-route-category="@Model.Category" class="text-label-md text-secondary hover:underline">View all</a></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+        @foreach (var product in related)
+        {
+          <a asp-action="Product" asp-route-id="@product.Id" class="bg-surface-card border border-outline-variant rounded-md p-gutter-sm flex items-center gap-gutter-sm hover:border-primary">
+            <img src="@product.ImageUrl" alt="@product.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-16 h-16 shrink-0 rounded border border-outline-variant object-contain p-1" />
+            <span class="min-w-0"><span class="block text-body-sm font-semibold line-clamp-2">@product.Title</span><span class="block text-label-md text-secondary mt-1">@product.Price.ToString("N0") MAD</span></span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</main>
+
+<script>
+  function selectProductImage(button) {
+    const image = button.querySelector('img');
+    const main = document.getElementById('main-product-image');
+    if (image && main) main.src = image.src;
+    document.querySelectorAll('.gallery-thumb').forEach(item => item.classList.remove('border-primary'));
+    button.classList.add('border-primary');
+  }
+  function changeQuantity(change) {
+    const input = document.getElementById('product-quantity');
+    if (!input) return;
+    const min = Number(input.min) || 1;
+    const max = Number(input.max) || 999;
+    input.value = Math.max(min, Math.min(max, (Number(input.value) || 1) + change));
+  }
+  function showProductTab(name, button) {
+    ['specs', 'description', 'shipping'].forEach(tab => document.getElementById('tab-' + tab).classList.toggle('hidden', tab !== name));
+    document.querySelectorAll('.product-tab').forEach(item => {
+      item.classList.remove('text-primary', 'border-b-2', 'border-secondary');
+      item.classList.add('text-on-surface-muted');
+    });
+    button.classList.add('text-primary', 'border-b-2', 'border-secondary');
+    button.classList.remove('text-on-surface-muted');
+  }
+</script>

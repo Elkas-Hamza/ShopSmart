@@ -1,82 +1,84 @@
 @model List<ShopSmart.Models.Product>
 @{
-    ViewData["Title"] = "Customer Homepage";
+    ViewData["Title"] = "ShopSmart Morocco";
     var featured = Model.Where(p => p.Featured).Take(4).ToList();
     var sellers = ViewBag.Sellers as List<ShopSmart.Models.SellerStore> ?? new();
+    var categories = new[] { "Audio & Headphones", "Cables & Connectivity", "Cameras & Security", "Computers & Accessories", "Home Appliances", "Mobile & Accessories", "Office Electronics" };
+    var heroImage = Model.FirstOrDefault(p => p.Category == "Computers & Accessories")?.ImageUrl ?? Model.First().ImageUrl;
 }
 
-<section class="bg-surface-card border-b border-outline-variant">
-  <div class="max-w-7xl mx-auto px-4 lg:px-6 py-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 border border-outline-variant rounded-md overflow-hidden">
-      <div class="lg:col-span-6 p-8 flex flex-col justify-center gap-4 bg-primary text-on-primary">
-        <span class="self-start px-2.5 py-1 rounded-sm bg-accent text-on-accent text-xs font-semibold">Verified Moroccan Marketplace</span>
-        <h1 class="text-4xl font-bold tracking-tight">Quality products from trusted local sellers.</h1>
-        <p class="text-base text-on-primary/90">Compare electronics, home appliances, and handcrafted leather goods from vetted merchants in Casablanca, Rabat, Fes, and Marrakech.</p>
-        <div class="flex flex-wrap gap-3 pt-1">
-          <a asp-action="Catalog" class="bg-secondary text-on-secondary px-6 py-2.5 rounded text-sm font-semibold">Browse catalog</a>
-          <a href="#featured-sellers" class="bg-surface-card text-on-surface px-6 py-2.5 rounded text-sm font-semibold">Explore sellers</a>
-        </div>
-      </div>
-      <div class="lg:col-span-6 min-h-64">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDeBzHBS_n1E6FniigIOGzQhlq27VJD4rMn2-rWDKeD80Tz0TvUmAYAvu1vLj9PedIO62K91br2DspCrd9OPwOsNqCxVcluA5PnDPTWUZzGo8K_KZwkQcf2NSTS61OFUQvUVL1aW46eB29JkWg8xX5BMKxnbLIolR9wc1hxo8rLHstLPHrr138R1vPR6WOir7PbfTEclYEBQoKF4Q3cWAfruCZXb2nfWjHFa3Sv7C9UwtI5BDQljeAe2xvO" alt="ShopSmart hero" class="w-full h-full object-cover" />
+<section class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg pt-gutter-md">
+  <div class="grid grid-cols-1 md:grid-cols-12 overflow-hidden rounded-md border border-outline-variant bg-primary">
+    <div class="md:col-span-6 flex flex-col justify-center gap-gutter-md p-gutter-lg lg:p-section">
+      <span class="self-start inline-flex items-center gap-gutter-xs bg-accent-container text-on-accent-container px-gutter-sm py-gutter-xs rounded-sm text-label-md">
+        <span class="material-symbols-outlined" aria-hidden="true">verified</span> Verified Moroccan marketplace
+      </span>
+      <h1 class="font-headline text-display-md-mobile lg:text-display-md font-bold text-on-primary">Quality products from trusted local sellers.</h1>
+      <p class="text-body-lg text-on-primary/90 max-w-xl">Shop audio, computers, phones, cables and home appliances from trusted sellers across Morocco.</p>
+      <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+        <a asp-action="Catalog" class="inline-flex items-center gap-gutter-xs bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Browse products <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+        <a href="#featured-sellers" class="inline-flex items-center bg-surface-card text-on-surface px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-surface">Explore sellers</a>
       </div>
     </div>
+    <div class="md:col-span-6 h-56 md:h-[360px] lg:h-[420px] bg-surface-muted overflow-hidden">
+      <img src="@heroImage" alt="ShopSmart electronics products" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="block w-full h-full object-cover" />
+    </div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-sm mt-gutter-md">
+    <div class="flex items-center gap-gutter-sm p-gutter-md bg-surface-card border border-outline-variant rounded-md"><span class="material-symbols-outlined text-secondary" aria-hidden="true">verified_user</span><span><strong class="block text-label-lg">Verified sellers</strong><small class="text-body-sm text-on-surface-muted">Trusted Moroccan stores</small></span></div>
+    <div class="flex items-center gap-gutter-sm p-gutter-md bg-surface-card border border-outline-variant rounded-md"><span class="material-symbols-outlined text-primary" aria-hidden="true">local_shipping</span><span><strong class="block text-label-lg">Fast delivery</strong><small class="text-body-sm text-on-surface-muted">24h–48h across major cities</small></span></div>
+    <div class="flex items-center gap-gutter-sm p-gutter-md bg-surface-card border border-outline-variant rounded-md"><span class="material-symbols-outlined text-secondary" aria-hidden="true">payments</span><span><strong class="block text-label-lg">Flexible payment</strong><small class="text-body-sm text-on-surface-muted">Card or cash on delivery</small></span></div>
+    <div class="flex items-center gap-gutter-sm p-gutter-md bg-surface-card border border-outline-variant rounded-md"><span class="material-symbols-outlined text-primary" aria-hidden="true">assignment_return</span><span><strong class="block text-label-lg">14-day returns</strong><small class="text-body-sm text-on-surface-muted">Protected buyer guarantee</small></span></div>
   </div>
 </section>
 
-<section class="max-w-7xl mx-auto px-4 lg:px-6 py-10">
-  <div class="flex items-baseline justify-between mb-6">
-    <div>
-      <h2 class="text-2xl font-semibold">Featured products</h2>
-      <p class="text-sm text-on-surface-muted">Hand-picked offers from verified Moroccan sellers</p>
-    </div>
-    <a asp-action="Catalog" class="text-sm font-semibold text-secondary hover:underline">View all products</a>
+<section class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg">
+  <div class="flex items-end justify-between gap-gutter-md mb-gutter-lg">
+    <div><h2 class="font-headline text-headline-md">Shop by category</h2><p class="text-body-md text-on-surface-muted mt-1">Find what you need from trusted stores.</p></div>
+    <a asp-action="Catalog" class="hidden sm:inline-flex items-center gap-gutter-xs text-label-lg text-secondary hover:underline">View all <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
   </div>
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    @foreach (var p in featured)
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+    @foreach (var category in categories)
     {
-      <article class="bg-surface-card border border-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col justify-between">
-        <div>
-          <a asp-action="Product" asp-route-id="@p.Id" class="block aspect-square bg-surface border-b border-outline-variant overflow-hidden">
-            <img src="@p.ImageUrl" alt="@p.Title" class="w-full h-full object-cover" />
-          </a>
-          <div class="p-4 flex flex-col gap-1">
-            <span class="text-xs font-semibold text-secondary">@p.Seller</span>
-            <a asp-action="Product" asp-route-id="@p.Id" class="text-base font-semibold hover:text-secondary">@p.Title</a>
-            <p class="text-xs text-on-surface-muted">@p.City · In stock (@p.Stock units)</p>
-            <p class="text-lg font-semibold tabular-nums pt-1">@p.Price.ToString("N2") MAD</p>
-          </div>
-        </div>
-        <form asp-action="AddToCart" method="post" class="px-4 pb-4">
-          <input type="hidden" name="productId" value="@p.Id" />
-          <input type="hidden" name="returnUrl" value="/Shop/Index" />
-          <button type="submit" class="w-full bg-secondary text-on-secondary py-2 rounded text-sm font-semibold">Add to cart</button>
-        </form>
-      </article>
-    }
-  </div>
-</section>
-
-<section id="featured-sellers" class="max-w-7xl mx-auto px-4 lg:px-6 pb-10">
-  <h2 class="text-2xl font-semibold mb-4">Featured Moroccan sellers</h2>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    @foreach (var s in sellers)
-    {
-      <a asp-action="Catalog" asp-route-seller="@s.Name" class="bg-surface-card border border-outline-variant hover:border-primary rounded-md p-6 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <span class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center font-semibold">@s.Code</span>
-          <span class="px-2 py-1 rounded-sm bg-secondary-container text-xs font-semibold text-secondary">Verified</span>
-        </div>
-        <div>
-          <h3 class="font-semibold">@s.Name</h3>
-          <p class="text-xs text-on-surface-muted">@s.City · @s.Specialty</p>
-        </div>
-        <div class="pt-2 border-t border-outline-variant flex justify-between text-xs text-on-surface-muted">
-          <span>@s.Rating.ToString("0.0") ★ (@s.ReviewCount)</span>
-          <span class="text-secondary font-semibold">@s.ProductCount products</span>
-        </div>
+      var count = Model.Count(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
+      <a asp-action="Catalog" asp-route-category="@category" class="bg-surface-card border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm transition-colors">
+        <span class="w-10 h-10 rounded bg-primary-container text-primary inline-flex items-center justify-center material-symbols-outlined" aria-hidden="true">
+          @(category == "Audio & Headphones" ? "headphones" : category == "Cables & Connectivity" ? "cable" : category == "Cameras & Security" ? "videocam" : category == "Computers & Accessories" ? "computer" : category == "Home Appliances" ? "kitchen" : category == "Mobile & Accessories" ? "smartphone" : "print")
+        </span>
+        <span class="font-title text-title-md">@category</span>
+        <span class="text-body-sm text-on-surface-muted">@count products</span>
       </a>
     }
+  </div>
+</section>
+
+<section id="featured-products" class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg pb-gutter-lg">
+  <div class="flex items-end justify-between gap-gutter-md mb-gutter-lg">
+    <div><h2 class="font-headline text-headline-md">Featured products</h2><p class="text-body-md text-on-surface-muted mt-1">Selected offers from ShopSmart sellers.</p></div>
+    <a asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-label-lg text-secondary hover:underline">View all products <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+    @foreach (var product in featured) { <partial name="_ProductCard" model="product" /> }
+  </div>
+</section>
+
+<section id="featured-sellers" class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg pb-gutter-lg">
+  <div class="flex items-end justify-between gap-gutter-md mb-gutter-lg"><div><h2 class="font-headline text-headline-md">Featured Moroccan sellers</h2><p class="text-body-md text-on-surface-muted mt-1">Independent shops from across Morocco.</p></div></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
+    @foreach (var seller in sellers)
+    {
+      <a asp-action="Catalog" asp-route-seller="@seller.Name" class="bg-surface-card border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between"><span class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center font-semibold">@seller.Code</span><span class="px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-label-sm text-secondary font-semibold">Verified</span></div>
+        <div><h3 class="font-title text-title-md">@seller.Name</h3><p class="text-body-sm text-on-surface-muted">@seller.City · @seller.Specialty</p></div>
+        <div class="pt-gutter-sm border-t border-outline-variant flex justify-between text-body-sm"><span>★ @seller.Rating.ToString("0.0") (@seller.ReviewCount)</span><span class="text-secondary font-semibold">@seller.ProductCount products</span></div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="bg-primary text-on-primary">
+  <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+    <div><h2 class="font-headline text-headline-md text-on-primary">Grow your business on ShopSmart Morocco</h2><p class="mt-gutter-xs text-body-md text-on-primary/80">Reach shoppers nationwide with a simple seller portal.</p></div>
+    <a asp-controller="Portals" asp-action="Seller" class="inline-flex items-center gap-gutter-xs bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg">Open seller portal <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
   </div>
 </section>

@@ -1,0 +1,34 @@
+@model ShopSmart.Models.Product
+@{
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+<article class="bg-surface-card border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors hover:border-primary">
+  <a asp-controller="Shop" asp-action="Product" asp-route-id="@Model.Id" class="block aspect-square bg-surface-muted overflow-hidden border-b border-outline-variant">
+    <img src="@Model.ImageUrl" alt="@Model.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-gutter-sm" />
+  </a>
+  <div class="p-gutter-md flex-1 flex flex-col">
+    <div class="flex items-center justify-between gap-gutter-xs">
+      <span class="text-label-sm font-semibold text-secondary">@Model.Category</span>
+      @if (Model.IsDemo) { <span class="text-label-sm text-on-surface-muted">Demo</span> }
+    </div>
+      <a asp-controller="Shop" asp-action="Product" asp-route-id="@Model.Id" class="mt-gutter-xs font-title text-title-md hover:text-secondary line-clamp-2">@Model.Title</a>
+      @if (!string.IsNullOrWhiteSpace(Model.Brand)) { <p class="text-body-sm text-on-surface-muted mt-1">@Model.Brand</p> }
+      <div class="mt-auto pt-gutter-sm">
+        <p class="text-label-md text-on-surface-muted">@Model.Seller · @Model.City</p>
+        <div class="flex items-center justify-between gap-2 mt-gutter-xs">
+        <div class="flex flex-wrap items-baseline gap-gutter-xs">
+          <span class="text-headline-sm font-bold tabular-nums">@Model.Price.ToString("N2") MAD</span>
+          @if (Model.OriginalPrice.HasValue) { <span class="text-label-md text-on-surface-muted line-through tabular-nums">@Model.OriginalPrice.Value.ToString("N2")</span> }
+        </div>
+        <span class="text-label-md text-on-surface-muted">★ @Model.Rating.ToString("0.0")</span>
+        </div>
+    </div>
+  </div>
+  <form asp-controller="Shop" asp-action="AddToCart" method="post" class="px-gutter-md pb-gutter-md">
+    <input type="hidden" name="productId" value="@Model.Id" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">
+      <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span> Add to cart
+    </button>
+  </form>
+</article>

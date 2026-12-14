@@ -2,66 +2,78 @@
 @{
     ViewData["Title"] = "Shopping Cart";
     var subtotal = Model.Sum(i => i.Product.Price * i.Quantity);
-    var total = subtotal + (Model.Count > 0 ? 35m : 0m);
+    var shipping = Model.Count > 0 ? 35m : 0m;
+    var total = subtotal + shipping;
+    var vendorGroups = Model.GroupBy(item => item.Product.Seller).ToList();
 }
 
-<div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
-  <h1 class="text-3xl font-bold mb-6">Your Shopping Cart</h1>
+<main class="w-full px-2 sm:px-4 lg:px-6 py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm text-on-surface-muted"><a asp-action="Index" class="hover:text-primary hover:underline">Home</a><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span><span class="text-on-surface font-medium">Shopping Cart</span></nav>
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div><h1 class="font-headline text-headline-lg text-on-surface">Your Shopping Cart</h1><p class="text-body-sm text-on-surface-muted mt-1">@Model.Sum(item => item.Quantity) items from @vendorGroups.Count seller(s)</p></div>
+    <a asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-label-lg text-secondary hover:underline"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Continue shopping</a>
+  </div>
 
   @if (Model.Count == 0)
   {
-    <div class="bg-surface-card border border-outline-variant rounded-md p-10 text-center">
-      <h2 class="text-lg font-semibold mb-2">Your shopping cart is empty</h2>
-      <a asp-action="Catalog" class="inline-block bg-secondary text-on-secondary px-6 py-2 rounded font-semibold text-sm">Browse catalog</a>
-    </div>
+    <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-xl text-center">
+      <span class="material-symbols-outlined text-5xl text-on-surface-muted" aria-hidden="true">shopping_cart</span>
+      <h2 class="font-title text-title-md mt-gutter-sm">Your shopping cart is empty</h2><p class="text-body-md text-on-surface-muted mt-gutter-xs">Browse the catalogue to find something you like.</p>
+      <a asp-action="Catalog" class="inline-flex mt-gutter-md bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg">Browse catalog</a>
+    </section>
   }
   else
   {
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-8 bg-surface-card border border-outline-variant rounded-md divide-y divide-outline-variant">
-        @foreach (var item in Model)
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start">
+      <div class="md:col-span-8 flex flex-col gap-gutter-md">
+        @foreach (var group in vendorGroups)
         {
-          <div class="p-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <img src="@item.Product.ImageUrl" alt="@item.Product.Title" class="w-20 h-20 rounded border border-outline-variant object-cover" />
-              <div>
-                <a asp-action="Product" asp-route-id="@item.Product.Id" class="font-semibold hover:underline">@item.Product.Title</a>
-                <p class="text-xs text-on-surface-muted">@item.Product.Seller · SKU: @item.Product.Sku</p>
-              </div>
+          var firstItem = group.First();
+          <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+            <header class="bg-surface px-gutter-md py-gutter-sm border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-secondary" aria-hidden="true">storefront</span><span class="font-title text-title-md">@group.Key</span><span class="px-gutter-xs py-1 rounded-sm bg-secondary-container text-secondary text-label-sm">Verified seller</span></div>
+              <span class="text-body-sm text-on-surface-muted">Ships from @firstItem.Product.City · Delivery across Morocco</span>
+            </header>
+            <div class="divide-y divide-outline-variant">
+              @foreach (var item in group)
+              {
+                <article class="p-gutter-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-md min-w-0">
+                    <a asp-action="Product" asp-route-id="@item.Product.Id" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded border border-outline-variant bg-white overflow-hidden">
+                      <img src="@item.Product.ImageUrl" alt="@item.Product.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-gutter-xs" />
+                    </a>
+                    <div class="min-w-0">
+                      <a asp-action="Product" asp-route-id="@item.Product.Id" class="font-title text-title-md text-on-surface hover:underline line-clamp-2">@item.Product.Title</a>
+                      @if (!string.IsNullOrWhiteSpace(item.Product.Brand)) { <p class="text-body-sm text-on-surface-muted mt-1">@item.Product.Brand</p> }
+                      <p class="text-body-sm text-on-surface-muted mt-1">SKU: @item.Product.Sku</p>
+                      <p class="text-label-lg font-semibold tabular-nums mt-gutter-xs">@item.Product.Price.ToString("N0") MAD</p>
+                    </div>
+                  </div>
+                  <div class="w-full lg:w-auto flex items-center justify-between lg:justify-end gap-gutter-md">
+                    <form asp-action="UpdateCartQty" method="post" class="inline-flex items-center border border-outline rounded bg-surface-card">
+                      <input type="hidden" name="productId" value="@item.Product.Id" />
+                      <button type="submit" name="delta" value="-1" aria-label="Decrease quantity" class="w-9 h-9 hover:bg-surface"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
+                      <span class="w-9 text-center text-label-lg tabular-nums">@item.Quantity</span>
+                      <button type="submit" name="delta" value="1" aria-label="Increase quantity" class="w-9 h-9 hover:bg-surface"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
+                    </form>
+                    <span class="min-w-24 text-right font-semibold tabular-nums">@((item.Product.Price * item.Quantity).ToString("N0")) MAD</span>
+                    <form asp-action="RemoveFromCart" method="post"><input type="hidden" name="productId" value="@item.Product.Id" /><button type="submit" aria-label="Remove @item.Product.Title" class="text-on-surface-muted hover:text-error"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button></form>
+                  </div>
+                </article>
+              }
             </div>
-            <div class="flex items-center gap-4">
-              <form asp-action="UpdateCartQty" method="post" class="inline-flex items-center border border-outline rounded">
-                <input type="hidden" name="productId" value="@item.Product.Id" />
-                <button type="submit" name="delta" value="-1" class="w-8 h-8">-</button>
-                <span class="w-8 text-center text-sm font-semibold tabular-nums">@item.Quantity</span>
-                <button type="submit" name="delta" value="1" class="w-8 h-8">+</button>
-              </form>
-              <span class="font-semibold tabular-nums min-w-28 text-right">@((item.Product.Price * item.Quantity).ToString("N2")) MAD</span>
-              <form asp-action="RemoveFromCart" method="post">
-                <input type="hidden" name="productId" value="@item.Product.Id" />
-                <button type="submit" class="text-error text-xs font-semibold">Remove</button>
-              </form>
-            </div>
-          </div>
+          </section>
         }
       </div>
 
-      <aside class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-md p-6 flex flex-col gap-4">
-        <h2 class="text-lg font-semibold border-b border-outline-variant pb-2">Order Summary</h2>
-        <div class="flex justify-between text-sm">
-          <span class="text-on-surface-muted">Subtotal</span>
-          <span class="font-semibold tabular-nums">@subtotal.ToString("N2") MAD</span>
-        </div>
-        <div class="flex justify-between text-sm">
-          <span class="text-on-surface-muted">Estimated shipping</span>
-          <span class="font-semibold tabular-nums">35.00 MAD</span>
-        </div>
-        <div class="flex justify-between font-bold text-lg border-t border-outline-variant pt-3">
-          <span>Order Total</span>
-          <span class="tabular-nums">@total.ToString("N2") MAD</span>
-        </div>
-        <a asp-action="Checkout" class="w-full text-center bg-secondary text-on-secondary py-2.5 rounded font-semibold text-sm">Proceed to checkout</a>
+      <aside class="md:col-span-4 bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm">Order Summary</h2>
+        <div class="flex justify-between text-body-md"><span class="text-on-surface-muted">Subtotal</span><span class="font-semibold tabular-nums">@subtotal.ToString("N0") MAD</span></div>
+        <div class="flex justify-between text-body-md"><span class="text-on-surface-muted">Estimated shipping</span><span class="font-semibold tabular-nums">@shipping.ToString("N0") MAD</span></div>
+        <div class="border-t border-outline-variant pt-gutter-md flex justify-between text-title-md font-bold"><span>Order Total</span><span class="tabular-nums">@total.ToString("N0") MAD</span></div>
+        <a asp-action="Checkout" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary hover:bg-secondary/90 px-gutter-lg py-gutter-sm rounded font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Proceed to checkout</a>
+        <div class="border-t border-outline-variant pt-gutter-md text-body-sm text-on-surface-muted flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-secondary" aria-hidden="true">verified_user</span>Secure checkout · Cash on delivery available</div>
       </aside>
     </div>
   }
-</div>
+</main>

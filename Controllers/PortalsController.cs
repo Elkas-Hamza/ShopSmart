@@ -16,11 +16,12 @@ public class PortalsController : Controller
     public IActionResult Seller()
     {
         ViewBag.Orders = _store.Orders;
-        return View(_store.Products);
+        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
+        return View(_store.Products.Where(p => p.Seller == "Atlas Tech Store").ToList());
     }
 
     [HttpPost]
-    public IActionResult AddProduct(string title, string category, string sku, decimal price, int stock, string description)
+    public IActionResult AddProduct(string title, string category, string sku, decimal price, int stock, string description, string imageUrl)
     {
         _store.Products.Insert(0, new Product
         {
@@ -34,7 +35,7 @@ public class PortalsController : Controller
             City = "Casablanca",
             Rating = 5.0,
             ReviewCount = 1,
-            ImageUrl = _store.Products.First().ImageUrl,
+            ImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? "/images/product-placeholder.svg" : imageUrl,
             Description = description ?? string.Empty
         });
         return RedirectToAction(nameof(Seller));
@@ -49,6 +50,7 @@ public class PortalsController : Controller
 
     public IActionResult Admin()
     {
+        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
         ViewBag.ProductCount = _store.Products.Count;
         ViewBag.OrderCount = _store.Orders.Count;
         return View(_store.PendingSellers);
