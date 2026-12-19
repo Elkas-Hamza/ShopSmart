@@ -20,6 +20,8 @@ public class ShopController : Controller
         return View(_store.Products);
     }
 
+
+
     public IActionResult Catalog(
         string category = "all",
         string[]? seller = null,
