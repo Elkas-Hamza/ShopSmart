@@ -1,8 +1,8 @@
 @model List<ShopSmart.Models.Product>
 @{
     ViewData["Title"] = "ShopSmart Morocco";
-    var featured = Model.Where(p => p.Featured).Take(4).ToList();
     var sellers = ViewBag.Sellers as List<ShopSmart.Models.SellerStore> ?? new();
+    var featured = sellers.Select(s => Model.FirstOrDefault(p => p.Seller == s.Name)).Where(p => p != null).Take(3).ToList();
     var categories = new[] { "Audio & Headphones", "Cables & Connectivity", "Cameras & Security", "Computers & Accessories", "Home Appliances", "Mobile & Accessories", "Office Electronics" };
     var heroImage = Model.FirstOrDefault(p => p.Category == "Computers & Accessories")?.ImageUrl ?? Model.First().ImageUrl;
 }
@@ -57,14 +57,14 @@
     <div><h2 class="font-headline text-headline-md">Featured products</h2><p class="text-body-md text-on-surface-muted mt-1">Selected offers from ShopSmart sellers.</p></div>
     <a asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-label-lg text-secondary hover:underline">View all products <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-sm">
     @foreach (var product in featured) { <partial name="_ProductCard" model="product" /> }
   </div>
 </section>
 
 <section id="featured-sellers" class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg pb-gutter-lg">
   <div class="flex items-end justify-between gap-gutter-md mb-gutter-lg"><div><h2 class="font-headline text-headline-md">Featured Moroccan sellers</h2><p class="text-body-md text-on-surface-muted mt-1">Independent shops from across Morocco.</p></div></div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter-sm">
     @foreach (var seller in sellers)
     {
       <a asp-action="Catalog" asp-route-seller="@seller.Name" class="bg-surface-card border border-outline-variant hover:border-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm">

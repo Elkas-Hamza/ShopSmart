@@ -1,0 +1,88 @@
+@model ShopSmart.Models.VendorRegisterViewModel
+@{
+    ViewData["Title"] = "Create a vendor account";
+}
+
+<div class="max-w-2xl mx-auto px-gutter-md py-gutter-xl">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted mb-gutter-md">
+    <a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Create a vendor account</span>
+  </nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+    <p class="text-label-md font-semibold text-secondary">SELL ON SHOPSMART</p>
+    <h1 class="font-headline text-headline-lg mt-1">Create your vendor account</h1>
+    <p class="text-body-md text-on-surface-muted mt-1">Register your seller account and store together. An administrator reviews your application first.</p>
+
+    <div class="mt-gutter-md border border-secondary/30 bg-secondary-container text-secondary rounded-md p-gutter-md text-body-sm">
+      <strong>How approval works:</strong> your store starts as <em>Pending</em> and your account has no Vendor access yet. Once an administrator approves your store, your account becomes a Vendor and your seller dashboard unlocks.
+    </div>
+
+    <form asp-controller="Account" asp-action="RegisterVendor" method="post" class="mt-gutter-lg flex flex-col gap-gutter-lg">
+      <div asp-validation-summary="ModelOnly" class="text-error text-body-sm"></div>
+
+      <fieldset class="flex flex-col gap-gutter-md">
+        <legend class="font-title text-title-md border-b border-outline-variant pb-gutter-xs w-full">Account details</legend>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Full name</span>
+            <input asp-for="FullName" type="text" autocomplete="name" placeholder="Salma Bennani" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="FullName" class="text-error text-label-sm"></span>
+          </label>
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Email address</span>
+            <input asp-for="Email" type="email" autocomplete="email" placeholder="you@example.com" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="Email" class="text-error text-label-sm"></span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Password</span>
+            <input asp-for="Password" type="password" autocomplete="new-password" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="Password" class="text-error text-label-sm"></span>
+          </label>
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Confirm password</span>
+            <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="ConfirmPassword" class="text-error text-label-sm"></span>
+          </label>
+        </div>
+        <p class="text-label-sm text-on-surface-muted">Any non-empty password is accepted (test app, max 100 characters).</p>
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-gutter-md">
+        <legend class="font-title text-title-md border-b border-outline-variant pb-gutter-xs w-full">Store details</legend>
+
+        <label class="flex flex-col gap-gutter-xs text-label-md">
+          <span>Store name</span>
+          <input asp-for="StoreName" type="text" placeholder="e.g. Marrakech Mobile Hub" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+          <span asp-validation-for="StoreName" class="text-error text-label-sm"></span>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Store city</span>
+            <input asp-for="City" type="text" list="moroccan-cities" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <datalist id="moroccan-cities">
+              <option value="Casablanca"></option><option value="Rabat"></option><option value="Marrakech"></option><option value="Tangier"></option><option value="Fes"></option><option value="Agadir"></option>
+            </datalist>
+            <span asp-validation-for="City" class="text-error text-label-sm"></span>
+          </label>
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Specialty</span>
+            <input asp-for="Specialty" type="text" placeholder="e.g. Computers & Accessories" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="Specialty" class="text-error text-label-sm"></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="w-full bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Create vendor account &amp; submit store</button>
+    </form>
+
+    <div class="text-body-sm text-on-surface-muted mt-gutter-md border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+      <p>Just here to shop? <a asp-controller="Account" asp-action="Register" class="text-secondary font-semibold hover:underline">Create a customer account</a>.</p>
+      <p>Already registered? <a asp-controller="Account" asp-action="Login" class="text-secondary font-semibold hover:underline">Sign in</a>. Existing customers can apply to sell from their account page.</p>
+    </div>
+  </section>
+</div>

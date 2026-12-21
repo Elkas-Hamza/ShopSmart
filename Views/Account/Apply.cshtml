@@ -1,0 +1,90 @@
+@model ShopSmart.Models.ApplyVendorViewModel
+@{
+    ViewData["Title"] = "Become a seller";
+    var existing = Model.Existing;
+    var active = existing is not null && existing.Status is "Pending" or "Approved";
+}
+
+<div class="max-w-3xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted">
+    <a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Seller application</span>
+  </nav>
+
+  @if (TempData["ApplyMessage"] is string applyMessage)
+  {
+    <div role="status" class="bg-secondary-container text-secondary border border-secondary/30 rounded-md p-gutter-md font-semibold text-body-sm">@applyMessage</div>
+  }
+
+  @if (active)
+  {
+    <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+      @if (existing!.Status == "Pending")
+      {
+        <p class="text-label-md font-semibold text-secondary">APPLICATION UNDER REVIEW</p>
+        <h1 class="font-headline text-headline-lg mt-1">@existing.Name is waiting for approval</h1>
+        <p class="text-body-md text-on-surface-muted mt-1">An administrator reviews new stores before they can publish products. You will get the Vendor role as soon as your store is approved.</p>
+      }
+      else
+      {
+        <p class="text-label-md font-semibold text-secondary">STORE APPROVED</p>
+        <h1 class="font-headline text-headline-lg mt-1">@existing.Name is live</h1>
+        <p class="text-body-md text-on-surface-muted mt-1">Your store is approved. Manage products and orders from your seller dashboard.</p>
+      }
+
+      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md mt-gutter-lg border-t border-outline-variant pt-gutter-md text-body-sm">
+        <div><dt class="text-on-surface-muted text-label-md">Store</dt><dd class="font-semibold mt-1">@existing.Name</dd></div>
+        <div><dt class="text-on-surface-muted text-label-md">City</dt><dd class="font-semibold mt-1">@existing.City</dd></div>
+        <div><dt class="text-on-surface-muted text-label-md">Specialty</dt><dd class="font-semibold mt-1">@existing.Specialty</dd></div>
+        <div><dt class="text-on-surface-muted text-label-md">Status</dt><dd class="mt-1"><span class="px-gutter-sm py-1 rounded-sm bg-surface-muted text-label-sm">@existing.Status</span></dd></div>
+      </dl>
+
+      @if (existing.Status == "Approved")
+      {
+        <a asp-controller="Portals" asp-action="Seller" class="inline-flex mt-gutter-lg bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Open seller dashboard</a>
+      }
+    </section>
+  }
+  else
+  {
+    <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+      <p class="text-label-md font-semibold text-secondary">SELL ON SHOPSMART</p>
+      <h1 class="font-headline text-headline-lg mt-1">Apply to open your store</h1>
+      <p class="text-body-md text-on-surface-muted mt-1">Independent Moroccan stores can apply to sell on ShopSmart. An administrator reviews every application.</p>
+      <p class="text-body-sm text-on-surface-muted mt-gutter-xs">Submitting with your existing ShopSmart account (<strong>@User.Identity?.Name</strong>). You can keep shopping while your application is reviewed. To use a separate seller login, sign out first and then create a vendor account.</p>
+
+      @if (existing is not null && existing.Status == "Rejected")
+      {
+        <div class="mt-gutter-md border border-error/30 bg-surface rounded-md p-gutter-md text-body-sm text-error">
+          Your previous application for <strong>@existing.Name</strong> was rejected. You can submit a new application below.
+        </div>
+      }
+
+      <form asp-controller="Account" asp-action="Apply" method="post" class="mt-gutter-lg flex flex-col gap-gutter-md">
+        <div asp-validation-summary="ModelOnly" class="text-error text-body-sm"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Store name</span>
+            <input asp-for="StoreName" type="text" placeholder="e.g. Marrakech Mobile Hub" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="StoreName" class="text-error text-label-sm"></span>
+          </label>
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>City</span>
+            <input asp-for="City" type="text" list="moroccan-cities" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <datalist id="moroccan-cities">
+              <option value="Casablanca"></option><option value="Rabat"></option><option value="Marrakech"></option><option value="Tangier"></option><option value="Fes"></option><option value="Agadir"></option>
+            </datalist>
+            <span asp-validation-for="City" class="text-error text-label-sm"></span>
+          </label>
+          <label class="flex flex-col gap-gutter-xs text-label-md">
+            <span>Specialty</span>
+            <input asp-for="Specialty" type="text" placeholder="e.g. Computers & Accessories" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+            <span asp-validation-for="Specialty" class="text-error text-label-sm"></span>
+          </label>
+        </div>
+
+        <button type="submit" class="self-start bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Submit application</button>
+      </form>
+    </section>
+  }
+</div>

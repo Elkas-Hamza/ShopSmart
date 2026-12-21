@@ -1,0 +1,59 @@
+@model ShopSmart.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create a customer account";
+}
+
+<div class="max-w-md mx-auto px-gutter-md py-gutter-xl">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted mb-gutter-md">
+    <a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Create a customer account</span>
+  </nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+    <p class="text-label-md font-semibold text-secondary">CUSTOMER SIGN UP</p>
+    <h1 class="font-headline text-headline-lg mt-1">Create your customer account</h1>
+    <p class="text-body-md text-on-surface-muted mt-1">Shop, place orders and track them from your account. Selling on ShopSmart? <a asp-controller="Account" asp-action="RegisterVendor" class="text-secondary font-semibold hover:underline">Create a vendor account</a> instead.</p>
+
+    <form asp-controller="Account" asp-action="Register" method="post" class="mt-gutter-lg flex flex-col gap-gutter-md">
+      <div asp-validation-summary="ModelOnly" class="text-error text-body-sm"></div>
+
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Full name</span>
+        <input asp-for="FullName" type="text" autocomplete="name" placeholder="Salma Bennani" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="FullName" class="text-error text-label-sm"></span>
+      </label>
+
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Email address</span>
+        <input asp-for="Email" type="email" autocomplete="email" placeholder="you@example.com" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="Email" class="text-error text-label-sm"></span>
+      </label>
+
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>City</span>
+        <input asp-for="City" type="text" autocomplete="address-level2" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="City" class="text-error text-label-sm"></span>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs text-label-md">
+          <span>Password</span>
+          <input asp-for="Password" type="password" autocomplete="new-password" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+          <span asp-validation-for="Password" class="text-error text-label-sm"></span>
+        </label>
+        <label class="flex flex-col gap-gutter-xs text-label-md">
+          <span>Confirm password</span>
+          <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+          <span asp-validation-for="ConfirmPassword" class="text-error text-label-sm"></span>
+        </label>
+      </div>
+      <p class="text-label-sm text-on-surface-muted">Any non-empty password is accepted (test app, max 100 characters).</p>
+
+      <button type="submit" class="w-full bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Create customer account</button>
+    </form>
+
+    <div class="text-body-sm text-on-surface-muted mt-gutter-md border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+      <p>Already registered? <a asp-controller="Account" asp-action="Login" class="text-secondary font-semibold hover:underline">Sign in</a>.</p>
+      <p>Want to open a store? <a asp-controller="Account" asp-action="RegisterVendor" class="text-secondary font-semibold hover:underline">Create a vendor account</a>.</p>
+    </div>
+  </section>
+</div>
