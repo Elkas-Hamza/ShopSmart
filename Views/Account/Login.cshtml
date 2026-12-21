@@ -1,0 +1,45 @@
+@model ShopSmart.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="max-w-md mx-auto px-gutter-md py-gutter-xl">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted mb-gutter-md">
+    <a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Sign in</span>
+  </nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+    <p class="text-label-md font-semibold text-secondary">WELCOME BACK</p>
+    <h1 class="font-headline text-headline-lg mt-1">Sign in to ShopSmart</h1>
+    <p class="text-body-md text-on-surface-muted mt-1">Access your orders, seller dashboard or admin console.</p>
+
+    <form asp-controller="Account" asp-action="Login" method="post" class="mt-gutter-lg flex flex-col gap-gutter-md">
+      <input type="hidden" asp-for="ReturnUrl" />
+      <div asp-validation-summary="ModelOnly" class="text-error text-body-sm"></div>
+
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Email address</span>
+        <input asp-for="Email" type="email" autocomplete="email" placeholder="you@example.com" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="Email" class="text-error text-label-sm"></span>
+      </label>
+
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Password</span>
+        <input asp-for="Password" type="password" autocomplete="current-password" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="Password" class="text-error text-label-sm"></span>
+      </label>
+
+      <label class="inline-flex items-center gap-gutter-sm text-body-sm">
+        <input asp-for="RememberMe" type="checkbox" class="rounded text-secondary focus:ring-secondary border-outline" />
+        <span>Keep me signed in on this device</span>
+      </label>
+
+      <button type="submit" class="w-full bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Sign in</button>
+    </form>
+
+    <div class="text-body-sm text-on-surface-muted mt-gutter-md border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+      <p>New customer? <a asp-controller="Account" asp-action="Register" class="text-secondary font-semibold hover:underline">Create a customer account</a>.</p>
+      <p>Want to sell? <a asp-controller="Account" asp-action="RegisterVendor" class="text-secondary font-semibold hover:underline">Create a vendor account</a>. Already a customer? Sign in, then open <strong>Sell on ShopSmart</strong>.</p>
+    </div>
+  </section>
+</div>

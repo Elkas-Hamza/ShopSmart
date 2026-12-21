@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="max-w-lg mx-auto px-gutter-md py-gutter-xl">
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg text-center">
+    <span class="material-symbols-outlined text-5xl text-error" aria-hidden="true">lock</span>
+    <h1 class="font-headline text-headline-lg mt-gutter-sm">Access denied</h1>
+    <p class="text-body-md text-on-surface-muted mt-gutter-sm">Your account does not have permission to open this page. Admin pages require the Admin role and the seller dashboard requires an approved Vendor account.</p>
+    <div class="flex flex-wrap justify-center gap-gutter-sm mt-gutter-lg">
+      <a asp-controller="Shop" asp-action="Index" class="bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Back to store</a>
+      <a asp-controller="Account" asp-action="Apply" class="border border-outline px-gutter-lg py-gutter-sm rounded font-label text-label-lg hover:bg-surface">Apply as a vendor</a>
+    </div>
+  </section>
+</div>
