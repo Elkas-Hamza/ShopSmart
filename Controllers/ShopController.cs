@@ -1,4 +1,8 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ShopSmart.Data;
 using ShopSmart.Models;
 using ShopSmart.Services;
 
@@ -6,23 +10,29 @@ namespace ShopSmart.Controllers;
 
 public class ShopController : Controller
 {
-    private readonly MarketplaceService _store;
+    private readonly AppDbContext _db;
+    private readonly CartService _cart;
 
-    public ShopController(MarketplaceService store)
+    public ShopController(AppDbContext db, CartService cart)
     {
-        _store = store;
+        _db = db;
+        _cart = cart;
     }
 
-    public IActionResult Index()
+    private int? CurrentUserId()
     {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        ViewBag.Sellers = _store.Sellers.Where(s => s.ProductCount > 0).ToList();
-        return View(_store.Products);
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(value, out var id) ? id : null;
     }
 
+    public async Task<IActionResult> Index()
+    {
+        var products = await _db.Products.AsNoTracking().OrderBy(p => p.Id).ToListAsync();
+        ViewBag.Sellers = await GetSellersWithCountsAsync(onlyWithProducts: true);
+        return View(products);
+    }
 
-
-    public IActionResult Catalog(
+    public async Task<IActionResult> Catalog(
         string category = "all",
         string[]? seller = null,
         string q = "",
@@ -33,25 +43,31 @@ public class ShopController : Controller
         double? minRating = null,
         int page = 1)
     {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        ViewBag.CategoryCounts = _store.Products
-            .GroupBy(p => p.Category)
-            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
-        ViewBag.SellerCounts = _store.Products
-            .GroupBy(p => p.Seller)
-            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var published = _db.Products.AsNoTracking().Where(p => p.Status == "Published");
 
-        IEnumerable<Product> query = _store.Products.Where(p => p.Status == "Published");
+        var categoryGroups = await published
+            .GroupBy(p => p.Category)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToListAsync();
+        ViewBag.CategoryCounts = categoryGroups.ToDictionary(x => x.Key, x => x.Count, StringComparer.OrdinalIgnoreCase);
+
+        var sellerGroups = await published
+            .GroupBy(p => p.Seller)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToListAsync();
+        ViewBag.SellerCounts = sellerGroups.ToDictionary(x => x.Key, x => x.Count, StringComparer.OrdinalIgnoreCase);
+
+        var query = published;
         var selectedSellers = (seller ?? Array.Empty<string>())
             .Where(s => !string.IsNullOrWhiteSpace(s))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         if (!string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
-            query = query.Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(p => p.Category == category);
 
         if (selectedSellers.Count > 0)
-            query = query.Where(p => selectedSellers.Contains(p.Seller, StringComparer.OrdinalIgnoreCase));
+            query = query.Where(p => selectedSellers.Contains(p.Seller));
 
         if (minPrice.HasValue)
             query = query.Where(p => p.Price >= minPrice.Value);
@@ -65,11 +81,9 @@ public class ShopController : Controller
         if (minRating.HasValue)
             query = query.Where(p => p.Rating >= minRating.Value);
 
-        if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(p =>
-                p.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                p.Seller.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                p.Brand.Contains(q, StringComparison.OrdinalIgnoreCase));
+        var term = q?.Trim();
+        if (!string.IsNullOrWhiteSpace(term))
+            query = query.Where(p => p.Title.Contains(term) || p.Seller.Contains(term) || p.Brand.Contains(term));
 
         query = sort switch
         {
@@ -77,24 +91,25 @@ public class ShopController : Controller
             "price-desc" => query.OrderByDescending(p => p.Price),
             "rating-desc" => query.OrderByDescending(p => p.Rating),
             "title-asc" => query.OrderBy(p => p.Title),
-            "featured" => query.OrderByDescending(p => p.Featured).ThenByDescending(p => p.Rating),
-            _ => query
+            _ => query.OrderByDescending(p => p.Featured).ThenByDescending(p => p.Rating)
         };
 
-        var totalMatching = query.Count();
+        var totalMatching = await query.CountAsync();
         const int pageSize = 24;
         var currentPage = Math.Max(1, page);
+        var products = await query.Skip((currentPage - 1) * pageSize).Take(pageSize).ToListAsync();
+
         var vm = new CatalogViewModel
         {
-            Products = query.Skip((currentPage - 1) * pageSize).Take(pageSize).ToList(),
-            Sellers = _store.Sellers.Where(s => s.ProductCount > 0).ToList(),
-            TotalProducts = _store.Products.Count,
+            Products = products,
+            Sellers = await GetSellersWithCountsAsync(onlyWithProducts: true),
+            TotalProducts = await _db.Products.CountAsync(),
             TotalMatching = totalMatching,
             Page = currentPage,
             PageSize = pageSize,
             SelectedCategory = category,
             SelectedSellers = selectedSellers,
-            SearchQuery = q,
+            SearchQuery = q ?? string.Empty,
             SortBy = sort,
             MinPrice = minPrice,
             MaxPrice = maxPrice,
@@ -104,61 +119,137 @@ public class ShopController : Controller
         return View(vm);
     }
 
-    public IActionResult Product(string? id = null)
+    public async Task<IActionResult> Product(int? id = null)
     {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        var product = _store.Products.FirstOrDefault(p => p.Id == id) ?? _store.Products.First();
-        ViewBag.Related = _store.Products
+        var product = id.HasValue
+            ? await _db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id.Value)
+            : null;
+        if (product is null)
+        {
+            product = await _db.Products.AsNoTracking().OrderBy(p => p.Id).FirstOrDefaultAsync();
+            if (product is null)
+                return NotFound();
+        }
+
+        ViewBag.Related = await _db.Products.AsNoTracking()
             .Where(p => p.Id != product.Id && p.Category == product.Category)
+            .OrderBy(p => p.Id)
             .Take(3)
-            .ToList();
+            .ToListAsync();
         return View(product);
     }
 
-    public IActionResult Cart()
-    {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        return View(_store.Cart);
-    }
+    public IActionResult Cart() => View(_cart.GetCart());
 
     [HttpPost]
-    public IActionResult AddToCart(string productId, int quantity = 1, string returnUrl = "/Shop/Index")
+    public async Task<IActionResult> AddToCart(int productId, int quantity = 1, string returnUrl = "/Shop/Index")
     {
-        _store.AddToCart(productId, quantity);
+        var addedTitle = await _db.Products.AsNoTracking()
+            .Where(p => p.Id == productId && p.Stock > 0)
+            .Select(p => p.Title)
+            .FirstOrDefaultAsync();
+        if (addedTitle is not null)
+        {
+            _cart.Add(productId, quantity);
+            TempData["CartAdded"] = addedTitle;
+        }
+
+        if (!Url.IsLocalUrl(returnUrl))
+            returnUrl = "/Shop/Index";
         return LocalRedirect(returnUrl);
     }
 
     [HttpPost]
-    public IActionResult UpdateCartQty(string productId, int delta)
+    public IActionResult UpdateCartQty(int productId, int delta)
     {
-        _store.UpdateCartQty(productId, delta);
+        _cart.UpdateQuantity(productId, delta);
         return RedirectToAction(nameof(Cart));
     }
 
     [HttpPost]
-    public IActionResult RemoveFromCart(string productId)
+    public IActionResult RemoveFromCart(int productId)
     {
-        _store.RemoveFromCart(productId);
+        _cart.Remove(productId);
         return RedirectToAction(nameof(Cart));
     }
 
-    public IActionResult Checkout()
-    {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        return View(_store.Cart);
-    }
+    [Authorize]
+    public IActionResult Checkout() => View(_cart.GetCart());
 
     [HttpPost]
-    public IActionResult PlaceOrder(string firstName, string lastName, string city, string paymentMethod)
+    [Authorize]
+    public async Task<IActionResult> PlaceOrder(string firstName, string lastName, string city, string paymentMethod)
     {
-        var order = _store.PlaceOrder($"{firstName} {lastName}".Trim(), city, paymentMethod);
+        var cart = _cart.GetCart();
+        if (cart.Count == 0)
+            return RedirectToAction(nameof(Cart));
+
+        var subtotal = cart.Sum(i => i.Product.Price * i.Quantity);
+        const decimal shipping = 35m;
+        var userId = CurrentUserId() ?? 0;
+
+        var order = new OrderRecord
+        {
+            Date = DateTime.UtcNow.ToString("dd MMM yyyy"),
+            CustomerId = userId,
+            CustomerName = $"{firstName} {lastName}".Trim(),
+            City = string.IsNullOrWhiteSpace(city) ? "Casablanca" : city,
+            Seller = string.Join(", ", cart.Select(c => c.Product.Seller).Distinct()),
+            Status = "Confirmed",
+            PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "COD" : paymentMethod,
+            Total = subtotal + shipping,
+            Lines = cart.Select(item => new OrderLine
+            {
+                ProductId = item.Product.Id,
+                ProductTitle = item.Product.Title,
+                Seller = item.Product.Seller,
+                UnitPrice = item.Product.Price,
+                Quantity = item.Quantity,
+                LineTotal = item.Product.Price * item.Quantity
+            }).ToList()
+        };
+
+        _db.Orders.Add(order);
+        await _db.SaveChangesAsync();
+        _cart.Clear();
         TempData["ConfirmedOrderId"] = order.Id;
         return RedirectToAction(nameof(Account));
     }
 
-    public IActionResult Account()
+    [Authorize]
+    public async Task<IActionResult> Account()
     {
-        ViewBag.CartCount = _store.Cart.Sum(c => c.Quantity);
-        return View(_store.Orders);
+        var userId = CurrentUserId() ?? 0;
+        var orders = await _db.Orders.AsNoTracking()
+            .Include(o => o.Lines)
+            .Where(o => o.CustomerId == userId)
+            .OrderByDescending(o => o.Id)
+            .ToListAsync();
+
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        ViewBag.DisplayName = user?.DisplayName;
+        ViewBag.Email = user?.Email;
+        ViewBag.City = user?.City;
+
+        return View(orders);
+    }
+
+    private async Task<List<SellerStore>> GetSellersWithCountsAsync(bool onlyWithProducts = false)
+    {
+        var sellers = await _db.Sellers.AsNoTracking()
+            .Where(s => s.Status == "Approved")
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+
+        var counts = await _db.Products.AsNoTracking()
+            .GroupBy(p => p.Seller)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToListAsync();
+        var map = counts.ToDictionary(x => x.Key, x => x.Count, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var seller in sellers)
+            seller.ProductCount = map.GetValueOrDefault(seller.Name);
+
+        return onlyWithProducts ? sellers.Where(s => s.ProductCount > 0).ToList() : sellers;
     }
 }

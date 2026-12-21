@@ -1,3 +1,17 @@
+@inject ShopSmart.Services.CartService Cart
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isVendor = User.IsInRole("Vendor");
+    var displayName = User.FindFirst("display_name")?.Value
+        ?? (isAuth ? User.Identity?.Name : null)
+        ?? "Account";
+    var accountEmail = User.Identity?.Name ?? string.Empty;
+    var isCustomer = User.IsInRole("Customer");
+    var isApplicant = isAuth && !isAdmin && !isVendor && !isCustomer;
+    var roleLabel = isAdmin ? "Admin" : isVendor ? "Vendor" : isCustomer ? "Customer" : "Applicant";
+    var topBarClass = isVendor ? "bg-secondary text-on-secondary" : "bg-primary text-on-primary";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,16 +75,57 @@
     [hidden] { display:none !important; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .max-w-7xl { max-width:none !important; }
+
+    /* Add-to-cart feedback */
+    @@keyframes cart-bump { 0% { transform: scale(1); } 30% { transform: scale(1.45); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }
+    .cart-bump { animation: cart-bump .5s ease; }
+    @@keyframes cart-pop { 0% { transform: scale(1); } 45% { transform: scale(0.94); } 100% { transform: scale(1); } }
+    .add-btn-clicked { animation: cart-pop .22s ease; }
+    @@keyframes cart-spin { to { transform: rotate(360deg); } }
+    .cart-spin { animation: cart-spin .8s linear infinite; display: inline-block; }
+    .cart-toast { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 10px; max-width: 360px; padding: 12px 16px; border-radius: 8px; background: #172B4D; color: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.24); font-size: 14px; line-height: 20px; }
+    .cart-toast .material-symbols-outlined { color: #4ade80; flex-shrink: 0; }
+    .cart-toast strong { display: block; font-weight: 600; }
+    .cart-toast small { display: block; color: rgba(255,255,255,.75); font-size: 12px; line-height: 16px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @@keyframes cart-toast-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .cart-toast.toast-in { animation: cart-toast-in .28s cubic-bezier(.2,.9,.3,1.2); }
+    .cart-toast.toast-out { opacity: 0; transform: translateY(10px); transition: opacity .28s ease, transform .28s ease; }
+    @@media (max-width: 480px) { .cart-toast { left: 12px; right: 12px; max-width: none; } }
+    @@media (prefers-reduced-motion: reduce) { .cart-bump, .add-btn-clicked, .cart-toast.toast-in, .cart-spin { animation: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
-  <div class="bg-primary text-on-primary">
+  <div class="@topBarClass">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-md text-label-md">
       <span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span> Nationwide delivery across Morocco (24h–48h)</span>
       <div class="hidden sm:flex items-center gap-gutter-lg">
-        <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Sell on ShopSmart</a>
-        <a asp-controller="Shop" asp-action="Account" class="hover:underline">Track order</a>
-        <span>Currency: MAD</span>
+        @if (!isAuth)
+        {
+          <a asp-controller="Account" asp-action="RegisterVendor" class="hover:underline">Sell on ShopSmart</a>
+          <a asp-controller="Shop" asp-action="Account" class="hover:underline">Track order</a>
+          <span>Currency: MAD</span>
+        }
+        else if (isAdmin)
+        {
+          <span class="inline-flex items-center gap-gutter-xs font-semibold"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span> Admin mode · Platform operations</span>
+          <a asp-controller="Portals" asp-action="Admin" class="hover:underline">Open admin console</a>
+        }
+        else if (isVendor)
+        {
+          <span class="inline-flex items-center gap-gutter-xs font-semibold"><span class="material-symbols-outlined" aria-hidden="true">storefront</span> Vendor mode · Seller workspace</span>
+          <a asp-controller="Portals" asp-action="Seller" class="hover:underline">Open seller dashboard</a>
+        }
+        else if (isCustomer)
+        {
+          <a asp-controller="Account" asp-action="Apply" class="hover:underline">Sell on ShopSmart</a>
+          <a asp-controller="Shop" asp-action="Account" class="hover:underline">My orders</a>
+          <span>Currency: MAD</span>
+        }
+        else
+        {
+          <span class="inline-flex items-center gap-gutter-xs font-semibold"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span> Vendor application under review</span>
+          <a asp-controller="Account" asp-action="Apply" class="hover:underline">View application status</a>
+        }
       </div>
     </div>
   </div>
@@ -93,12 +148,48 @@
       </form>
 
       <div class="order-2 md:order-3 flex items-center gap-gutter-sm shrink-0">
-        <a asp-controller="Shop" asp-action="Account" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded hover:bg-surface">
-          <span class="material-symbols-outlined" aria-hidden="true">person</span><span class="hidden sm:inline text-label-lg">Account</span>
-        </a>
-        <a asp-controller="Shop" asp-action="Cart" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface">
-          <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span><span class="text-label-lg">Cart</span>
-          <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary text-label-sm tabular-nums">@(ViewBag.CartCount ?? 0)</span>
+        @if (!isAuth)
+        {
+          <a asp-controller="Account" asp-action="Login" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded hover:bg-surface text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">login</span>Sign in</a>
+          <a asp-controller="Account" asp-action="Register" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Create account</a>
+        }
+        else
+        {
+          @if (isAdmin)
+          {
+            <a asp-controller="Portals" asp-action="Admin" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-primary text-on-primary hover:bg-primary/90 text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span><span class="hidden sm:inline">Admin Console</span><span class="sm:hidden">Admin</span></a>
+          }
+          else if (isVendor)
+          {
+            <a asp-controller="Portals" asp-action="Seller" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-secondary text-on-secondary hover:bg-secondary/90 text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">storefront</span><span class="hidden sm:inline">Seller Portal</span><span class="sm:hidden">Seller</span></a>
+          }
+          @if (isApplicant)
+          {
+            <a asp-controller="Account" asp-action="Apply" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant hover:bg-surface" title="@accountEmail">
+              <span class="material-symbols-outlined" aria-hidden="true">person</span>
+              <span class="flex flex-col leading-tight">
+                <span class="hidden sm:inline text-label-lg max-w-32 truncate">@displayName</span>
+                <span class="text-label-sm font-semibold uppercase tracking-wide text-on-surface-muted">@roleLabel</span>
+              </span>
+            </a>
+          }
+          else
+          {
+            <a asp-controller="Shop" asp-action="Account" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant hover:bg-surface" title="@accountEmail">
+              <span class="material-symbols-outlined" aria-hidden="true">person</span>
+              <span class="flex flex-col leading-tight">
+                <span class="hidden sm:inline text-label-lg max-w-32 truncate">@displayName</span>
+                <span class="text-label-sm font-semibold uppercase tracking-wide text-on-surface-muted">@roleLabel</span>
+              </span>
+            </a>
+          }
+          <form asp-controller="Account" asp-action="Logout" method="post" class="inline-flex">
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded hover:bg-surface text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span class="hidden sm:inline">Sign out</span></button>
+          </form>
+        }
+        <a asp-controller="Shop" asp-action="Cart" id="cart-link" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface">
+          <span class="material-symbols-outlined">shopping_cart</span><span class="text-label-lg">Cart</span>
+          <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary text-label-sm tabular-nums">@Cart.Count</span>
         </a>
       </div>
     </div>
@@ -122,10 +213,76 @@
   <footer class="bg-primary text-on-primary mt-section">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl text-body-sm">
       <div><a asp-controller="Shop" asp-action="Index" class="font-headline text-headline-sm">ShopSmart Morocco</a><p class="mt-gutter-sm text-on-primary/80">A marketplace connecting shoppers with independent Moroccan sellers.</p></div>
-      <div><h2 class="font-semibold mb-gutter-sm">Shop</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Product catalog</a></li><li><a asp-controller="Shop" asp-action="Account" class="hover:underline">Order tracking</a></li><li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Sell on ShopSmart</a></li></ul></div>
-      <div><h2 class="font-semibold mb-gutter-sm">Marketplace</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller portal</a></li><li><a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin console</a></li><li class="text-on-primary/70">Prices in Moroccan dirhams (MAD)</li></ul></div>
+      <div><h2 class="font-semibold mb-gutter-sm">Shop</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Product catalog</a></li><li><a asp-controller="Shop" asp-action="Account" class="hover:underline">Order tracking</a></li>
+        @if (!isAuth) { <li><a asp-controller="Account" asp-action="RegisterVendor" class="hover:underline">Become a seller</a></li> }
+        else if (isCustomer) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Become a seller</a></li> }
+        else if (isApplicant) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Application status</a></li> }
+      </ul></div>
+      <div><h2 class="font-semibold mb-gutter-sm">Marketplace</h2><ul class="space-y-gutter-xs">
+        @if (User.IsInRole("Vendor")) { <li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller portal</a></li> }
+        @if (User.IsInRole("Admin")) { <li><a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin console</a></li> }
+        @if (User.Identity?.IsAuthenticated != true) { <li><a asp-controller="Account" asp-action="Login" class="hover:underline">Sign in</a></li> }
+        <li class="text-on-primary/70">Prices in Moroccan dirhams (MAD)</li>
+      </ul></div>
     </div>
     <div class="border-t border-on-primary/20 py-gutter-md text-center text-label-sm text-on-primary/70">© 2026 ShopSmart Morocco · Demo marketplace</div>
   </footer>
+
+  @if (TempData["CartAdded"] is string addedProduct)
+  {
+    <div id="cart-toast" class="cart-toast toast-in" role="status" aria-live="polite">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>
+        <strong>Added to cart</strong>
+        <small>@addedProduct</small>
+      </span>
+    </div>
+  }
+
+  <script>
+    (function () {
+      // After the redirect: show the toast briefly and bounce the cart badge.
+      var toast = document.getElementById('cart-toast');
+      if (toast) {
+        var badge = document.getElementById('cart-count-badge');
+        if (badge) { badge.classList.add('cart-bump'); }
+        setTimeout(function () {
+          toast.classList.add('toast-out');
+          setTimeout(function () { toast.remove(); }, 320);
+        }, 2600);
+      }
+
+      function resetButton(button) {
+        if (button && button.dataset.originalHtml) {
+          button.innerHTML = button.dataset.originalHtml;
+          button.classList.remove('add-btn-clicked');
+          button.style.pointerEvents = '';
+          button.removeAttribute('aria-busy');
+          delete button.dataset.originalHtml;
+        }
+      }
+
+      // Immediate feedback the moment an "Add to cart" button is pressed.
+      document.querySelectorAll('form').forEach(function (form) {
+        if (!form.action || form.action.indexOf('/Shop/AddToCart') === -1) return;
+        form.addEventListener('submit', function () {
+          var button = form.querySelector('button[type="submit"]');
+          if (!button || button.dataset.originalHtml) return;
+          button.dataset.originalHtml = button.innerHTML;
+          button.classList.add('add-btn-clicked');
+          button.setAttribute('aria-busy', 'true');
+          button.style.pointerEvents = 'none';
+          button.innerHTML = '<span class="material-symbols-outlined cart-spin" aria-hidden="true">progress_activity</span><span>Adding…</span>';
+        });
+      });
+
+      // Restore button state if the user navigates back to a cached page.
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          document.querySelectorAll('form button[type="submit"]').forEach(resetButton);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

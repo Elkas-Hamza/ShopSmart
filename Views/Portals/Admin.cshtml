@@ -1,39 +1,95 @@
-@model List<ShopSmart.Models.PendingSellerRequest>
+@model ShopSmart.Models.AdminDashboardViewModel
 @{
     ViewData["Title"] = "Administrator Dashboard";
 }
 
 <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
   <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Admin console</span></nav>
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md"><div><p class="text-label-md font-semibold text-secondary">ADMIN CONSOLE</p><h1 class="font-headline text-headline-lg mt-1">Marketplace overview</h1><p class="text-body-md text-on-surface-muted mt-1">Platform operations and seller governance.</p></div><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> System healthy</span></div>
+
+  @if (TempData["AdminMessage"] is string adminMessage)
+  {
+    <div role="status" class="bg-secondary-container text-secondary border border-secondary/30 rounded-md p-gutter-md font-semibold text-body-sm">@adminMessage</div>
+  }
+
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+    <div>
+      <p class="text-label-md font-semibold text-secondary">ADMIN CONSOLE</p>
+      <h1 class="font-headline text-headline-lg mt-1">Marketplace overview</h1>
+      <p class="text-body-md text-on-surface-muted mt-1">Platform operations and seller governance. Signed in as @User.Identity?.Name.</p>
+    </div>
+    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> System healthy</span>
+  </div>
 
   <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Products</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@(ViewBag.ProductCount ?? 0)</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Includes demo catalogue</p></article>
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Orders</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@(ViewBag.OrderCount ?? 0)</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Sample order records</p></article>
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Seller requests</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.Count(r => r.Status == "Pending")</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Awaiting review</p></article>
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Registered sellers</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">4</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Demo marketplace data</p></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Products</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.ProductCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Stored in MySQL</p></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Orders</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.OrderCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">All customer orders</p></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Seller requests</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.PendingRequestCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Awaiting review</p></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Registered sellers</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.RegisteredSellerCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Approved stores</p></article>
   </section>
 
   <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
-    <div class="p-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-md">Seller approval requests</h2><p class="text-body-sm text-on-surface-muted mt-1">Review pending merchant registrations.</p></div>
-    <div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-body-sm">
-      <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Store name</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">RC / ICE</th><th class="py-gutter-sm px-gutter-sm">Status</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
+    <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div><h2 class="font-title text-title-md">Seller approval requests</h2><p class="text-body-sm text-on-surface-muted mt-1">Review pending merchant registrations. Approving a store makes its owner a Vendor.</p></div>
+      <span class="px-gutter-sm py-1 rounded-sm bg-surface-muted text-label-sm tabular-nums">@Model.Requests.Count pending</span>
+    </div>
+    @if (Model.Requests.Count == 0)
+    {
+      <p class="p-gutter-lg text-body-md text-on-surface-muted">No pending seller applications.</p>
+    }
+    else
+    {
+      <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-body-sm">
+        <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Store name</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">Applicant</th><th class="py-gutter-sm px-gutter-sm">Status</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
+        <tbody class="divide-y divide-outline-variant">
+        @foreach (var request in Model.Requests)
+        {
+          <tr>
+            <td class="py-gutter-md px-gutter-md font-semibold">@request.Name<div class="text-label-sm text-on-surface-muted font-normal">@request.Specialty</div></td>
+            <td class="py-gutter-md px-gutter-sm">@request.City</td>
+            <td class="py-gutter-md px-gutter-sm">@(request.Owner?.Email ?? "Seed application (no account)")</td>
+            <td class="py-gutter-md px-gutter-sm"><span class="px-gutter-sm py-1 rounded-sm bg-surface-muted">@request.Status</span></td>
+            <td class="py-gutter-md px-gutter-md text-right">
+              <form asp-controller="Portals" asp-action="DecideSeller" method="post" class="inline-flex gap-gutter-xs">
+                <input type="hidden" name="id" value="@request.Id" />
+                <button type="submit" name="decision" value="Approved" class="px-gutter-sm py-1 rounded bg-secondary text-on-secondary text-label-sm font-semibold">Approve</button>
+                <button type="submit" name="decision" value="Rejected" class="px-gutter-sm py-1 rounded border border-outline text-error text-label-sm font-semibold">Reject</button>
+              </form>
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table></div>
+    }
+  </section>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+    <div class="p-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-md">Registered vendors</h2><p class="text-body-sm text-on-surface-muted mt-1">Stores approved to sell on the marketplace.</p></div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-body-sm">
+      <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Store</th><th class="py-gutter-sm px-gutter-sm">Owner account</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">Specialty</th><th class="py-gutter-sm px-gutter-md">Status</th></tr></thead>
       <tbody class="divide-y divide-outline-variant">
-      @foreach (var request in Model)
+      @foreach (var vendor in Model.Vendors)
       {
-        <tr><td class="py-gutter-md px-gutter-md font-semibold">@request.StoreName</td><td class="py-gutter-md px-gutter-sm">@request.City</td><td class="py-gutter-md px-gutter-sm font-mono text-label-sm">@request.IceNumber</td><td class="py-gutter-md px-gutter-sm"><span class="px-gutter-sm py-1 rounded-sm bg-surface-muted">@request.Status</span></td><td class="py-gutter-md px-gutter-md text-right">
-          @if (request.Status == "Pending")
-          {
-            <form asp-action="DecideSeller" method="post" class="inline-flex gap-gutter-xs"><input type="hidden" name="id" value="@request.Id" /><button type="submit" name="decision" value="Approved" class="px-gutter-sm py-1 rounded bg-secondary text-on-secondary text-label-sm font-semibold">Approve</button><button type="submit" name="decision" value="Rejected" class="px-gutter-sm py-1 rounded border border-outline text-error text-label-sm font-semibold">Reject</button></form>
-          }
-        </td></tr>
+        <tr>
+          <td class="py-gutter-md px-gutter-md font-semibold">@vendor.Name <span class="ml-1 font-mono text-label-sm text-on-surface-muted">@vendor.Code</span></td>
+          <td class="py-gutter-md px-gutter-sm">@(vendor.Owner?.Email ?? "—")</td>
+          <td class="py-gutter-md px-gutter-sm">@vendor.City</td>
+          <td class="py-gutter-md px-gutter-sm">@vendor.Specialty</td>
+          <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-1 rounded-sm bg-secondary-container text-secondary text-label-sm font-semibold">@vendor.Status</span></td>
+        </tr>
       }
       </tbody>
     </table></div>
   </section>
 
   <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><h2 class="font-title text-title-md">User &amp; role management</h2><p class="text-body-md text-on-surface-muted mt-gutter-sm">Customer and seller sign-in are not configured in this prototype. No review-dataset user accounts have been imported.</p></article>
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><h2 class="font-title text-title-md">Product moderation</h2><p class="text-body-md text-on-surface-muted mt-gutter-sm">The catalogue currently contains @(ViewBag.ProductCount ?? 0) electronics-related sample items.</p><a asp-controller="Shop" asp-action="Catalog" class="inline-flex mt-gutter-md text-secondary font-semibold hover:underline">Review product catalogue</a></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md">
+      <h2 class="font-title text-title-md">User &amp; role management</h2>
+      <p class="text-body-md text-on-surface-muted mt-gutter-sm">@Model.UserCount registered account(s) stored in the Users table. Roles: <strong>Admin</strong>, <strong>Vendor</strong> and <strong>Customer</strong>.</p>
+    </article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md">
+      <h2 class="font-title text-title-md">Product moderation</h2>
+      <p class="text-body-md text-on-surface-muted mt-gutter-sm">The catalogue currently contains @Model.ProductCount electronics-related items across @Model.RegisteredSellerCount approved stores.</p>
+      <a asp-controller="Shop" asp-action="Catalog" class="inline-flex mt-gutter-md text-secondary font-semibold hover:underline">Review product catalogue</a>
+    </article>
   </section>
 </div>

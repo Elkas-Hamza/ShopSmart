@@ -1,6 +1,7 @@
 {
   "runtimeOptions": {
     "tfm": "net9.0",
+    "rollForward": "Major",
     "frameworks": [
       {
         "name": "Microsoft.NETCore.App",
@@ -13,6 +14,7 @@
     ],
     "configProperties": {
       "System.GC.Server": true,
+      "System.Reflection.NullabilityInfoContext.IsSupported": true,
       "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
     }
   }
