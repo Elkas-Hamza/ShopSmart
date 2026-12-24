@@ -12,6 +12,7 @@
     var currentSellerPage = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     var roleLabel = isAdmin ? "Admin" : isVendor ? "Vendor" : isCustomer ? "Customer" : "Applicant";
     var topBarClass = isVendor ? "bg-secondary text-on-secondary" : "bg-primary text-on-primary";
+    var isAdminPage = ViewData["AdminPage"] is true && isAdmin;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -96,6 +97,12 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-surface text-on-surface font-body antialiased">
+  @if (isAdminPage)
+  {
+    @await Html.PartialAsync("_AdminHeader")
+  }
+  else
+  {
   <div class="@topBarClass">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-md text-label-md">
       <span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span> Nationwide delivery across Morocco (24h–48h)</span>
@@ -224,6 +231,7 @@
       </div>
     </nav>
   </header>
+  }
 
   <main class="flex-1">@RenderBody()</main>
 

@@ -1,0 +1,34 @@
+@model ShopSmart.Models.AdminSellerEditModel
+@{
+    ViewData["Title"] = "Edit seller";
+    ViewData["AdminPage"] = true;
+}
+
+<div class="max-w-3xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-action="Admin" class="hover:underline">Admin console</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Edit seller</span></nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+    <h1 class="font-headline text-headline-md">@Model.Name</h1>
+    <p class="text-body-sm text-on-surface-muted mt-gutter-xs">Code <span class="font-mono">@Model.Code</span> · Status <strong class="text-on-surface">@Model.Status</strong></p>
+    <p class="text-body-sm text-on-surface-muted mt-gutter-xs">The store name is used by its products and orders, so it cannot be changed here.</p>
+
+    <form asp-action="EditSeller" method="post" class="mt-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <input type="hidden" asp-for="Id" />
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>City</span>
+        <input asp-for="City" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="City" class="text-error text-label-sm"></span>
+      </label>
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Specialty</span>
+        <input asp-for="Specialty" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="Specialty" class="text-error text-label-sm"></span>
+      </label>
+
+      <div class="sm:col-span-2 flex flex-wrap items-center gap-gutter-sm pt-gutter-sm">
+        <button type="submit" class="bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg">Save changes</button>
+        <a asp-action="AdminVendors" class="px-gutter-lg py-gutter-sm rounded border border-outline hover:bg-surface text-label-lg">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>

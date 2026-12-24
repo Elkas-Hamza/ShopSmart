@@ -24,7 +24,24 @@ public class PortalsController : Controller
     }
 
     [Authorize(Roles = AppRoles.Admin)]
-    public async Task<IActionResult> Admin()
+    public Task<IActionResult> Admin() => AdminPageAsync("dashboard");
+
+    [Authorize(Roles = AppRoles.Admin)]
+    public Task<IActionResult> AdminRequests() => AdminPageAsync("requests");
+
+    [Authorize(Roles = AppRoles.Admin)]
+    public Task<IActionResult> AdminVendors() => AdminPageAsync("vendors");
+
+    [Authorize(Roles = AppRoles.Admin)]
+    public Task<IActionResult> AdminUsers() => AdminPageAsync("users");
+
+    private async Task<IActionResult> AdminPageAsync(string section)
+    {
+        ViewData["AdminSection"] = section;
+        return View("Admin", await BuildAdminModelAsync());
+    }
+
+    private async Task<AdminDashboardViewModel> BuildAdminModelAsync()
     {
         var model = new AdminDashboardViewModel
         {
@@ -33,6 +50,10 @@ public class PortalsController : Controller
             PendingRequestCount = await _db.Sellers.CountAsync(s => s.Status == "Pending"),
             RegisteredSellerCount = await _db.Sellers.CountAsync(s => s.Status == "Approved"),
             UserCount = await _db.Users.CountAsync(),
+            Users = await _db.Users.AsNoTracking()
+                .Include(u => u.Role)
+                .OrderBy(u => u.DisplayName)
+                .ToListAsync(),
             Requests = await _db.Sellers.AsNoTracking()
                 .Include(s => s.Owner)
                 .Where(s => s.Status == "Pending")
@@ -44,7 +65,95 @@ public class PortalsController : Controller
                 .OrderBy(s => s.Name)
                 .ToListAsync()
         };
-        return View(model);
+        return model;
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<IActionResult> EditUser(int id)
+    {
+        var user = await _db.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id);
+        if (user is null)
+            return NotFound();
+
+        return View(new AdminUserEditModel
+        {
+            Id = user.Id,
+            DisplayName = user.DisplayName,
+            Email = user.Email,
+            City = user.City,
+            RoleName = user.Role?.Name ?? "No role yet"
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<IActionResult> EditUser(AdminUserEditModel model)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == model.Id);
+        if (user is null)
+            return NotFound();
+
+        model.Email = model.Email.Trim();
+        model.RoleName = user.Role?.Name ?? "No role yet";
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var emailTaken = await _db.Users.AnyAsync(u => u.Email == model.Email && u.Id != model.Id);
+        if (emailTaken)
+        {
+            ModelState.AddModelError(nameof(model.Email), "This email is already used by another account.");
+            return View(model);
+        }
+
+        user.DisplayName = model.DisplayName.Trim();
+        user.Email = model.Email;
+        user.City = model.City?.Trim() ?? string.Empty;
+        await _db.SaveChangesAsync();
+
+        TempData["AdminMessage"] = $"Contact details of '{user.DisplayName}' were updated.";
+        return RedirectToAction(nameof(AdminUsers));
+    }
+
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<IActionResult> EditSeller(int id)
+    {
+        var store = await _db.Sellers.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
+        if (store is null)
+            return NotFound();
+
+        return View(new AdminSellerEditModel
+        {
+            Id = store.Id,
+            Name = store.Name,
+            Code = store.Code,
+            City = store.City,
+            Specialty = store.Specialty,
+            Status = store.Status
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<IActionResult> EditSeller(AdminSellerEditModel model)
+    {
+        var store = await _db.Sellers.FirstOrDefaultAsync(s => s.Id == model.Id);
+        if (store is null)
+            return NotFound();
+
+        model.Name = store.Name;
+        model.Code = store.Code;
+        model.Status = store.Status;
+        if (!ModelState.IsValid)
+            return View(model);
+
+        store.City = model.City.Trim();
+        store.Specialty = model.Specialty.Trim();
+        await _db.SaveChangesAsync();
+
+        TempData["AdminMessage"] = $"Details of '{store.Name}' were updated.";
+        return RedirectToAction(nameof(AdminVendors));
     }
 
     [HttpPost]
@@ -72,7 +181,7 @@ public class PortalsController : Controller
             await _db.SaveChangesAsync();
         }
 
-        return RedirectToAction(nameof(Admin));
+        return RedirectToAction(nameof(AdminRequests));
     }
 
     [Authorize(Roles = AppRoles.Vendor)]
