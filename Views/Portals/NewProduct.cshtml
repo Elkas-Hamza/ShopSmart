@@ -1,0 +1,32 @@
+@model ShopSmart.Models.SellerDashboardViewModel
+@{
+    ViewData["Title"] = "Add Product";
+    var store = Model.Store;
+}
+
+<div class="max-w-4xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-action="Seller" class="hover:underline">Seller workspace</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Add product</span></nav>
+
+  @if (TempData["SellerError"] is string sellerError)
+  {
+    <div role="alert" class="border border-error/30 bg-surface rounded-md p-gutter-md font-semibold text-body-sm text-error">@sellerError</div>
+  }
+
+  <div><p class="text-label-md font-semibold text-secondary">SELLER PORTAL</p><h1 class="font-headline text-headline-lg mt-1">Add a product</h1><p class="text-body-md text-on-surface-muted mt-1">Publish a product under @store.Name · @store.City.</p></div>
+
+  <form asp-action="AddProduct" method="post" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+    <label class="text-label-md font-semibold">Product title<input type="text" name="title" required maxlength="160" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+    <label class="text-label-md font-semibold">Category<select name="category" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md"><option>Computers &amp; Accessories</option><option>Audio &amp; Headphones</option><option>Mobile &amp; Accessories</option><option>Cables &amp; Connectivity</option><option>Home Appliances</option><option>Cameras &amp; Security</option><option>Office Electronics</option></select></label>
+    <label class="text-label-md font-semibold">SKU<input type="text" name="sku" maxlength="40" placeholder="@store.Code-NEW-001" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md font-mono" /><span class="block text-label-sm text-on-surface-muted mt-1">Leave blank to generate a SKU automatically.</span></label>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <label class="text-label-md font-semibold">Price (MAD)<input type="number" name="price" required min="1" step="0.01" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+      <label class="text-label-md font-semibold">Stock<input type="number" name="stock" required min="0" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
+    </div>
+    <label class="text-label-md font-semibold">Image URL (optional)<input type="url" name="imageUrl" placeholder="https://..." class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-sm" /></label>
+    <label class="text-label-md font-semibold">Description<textarea name="description" rows="4" maxlength="1000" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md"></textarea></label>
+    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+      <a asp-action="SellerProducts" class="px-gutter-md py-gutter-sm rounded border border-outline text-center hover:bg-surface">Cancel</a>
+      <button type="submit" class="bg-secondary text-on-secondary px-gutter-md py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Publish product</button>
+    </div>
+  </form>
+</div>

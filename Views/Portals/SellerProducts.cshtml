@@ -1,0 +1,49 @@
+@model ShopSmart.Models.SellerDashboardViewModel
+@{
+    ViewData["Title"] = "My Products";
+    var store = Model.Store;
+}
+
+<div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-action="Seller" class="hover:underline">Seller workspace</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">My products</span></nav>
+
+  @if (TempData["SellerMessage"] is string sellerMessage)
+  {
+    <div role="status" class="bg-secondary-container text-secondary border border-secondary/30 rounded-md p-gutter-md font-semibold text-body-sm">@sellerMessage</div>
+  }
+  @if (TempData["SellerError"] is string sellerError)
+  {
+    <div role="alert" class="border border-error/30 bg-surface rounded-md p-gutter-md font-semibold text-body-sm text-error">@sellerError</div>
+  }
+
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+    <div><p class="text-label-md font-semibold text-secondary">SELLER PORTAL</p><h1 class="font-headline text-headline-lg mt-1">My products</h1><p class="text-body-md text-on-surface-muted mt-1">Manage products listed by @store.Name.</p></div>
+    <a asp-action="NewProduct" class="inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary px-gutter-md py-gutter-sm rounded hover:bg-secondary/90"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add product</a>
+  </div>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden" aria-label="Your products">
+    <div class="p-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-md">@Model.Products.Count product(s)</h2><p class="text-body-sm text-on-surface-muted mt-1">Only products belonging to @store.Name are shown.</p></div>
+    @if (Model.Products.Count == 0)
+    {
+      <div class="p-gutter-lg text-body-md text-on-surface-muted"><p>No products in this store yet.</p><a asp-action="NewProduct" class="inline-flex mt-gutter-sm text-secondary font-semibold hover:underline">Add your first product</a></div>
+    }
+    else
+    {
+      <div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-body-sm">
+        <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Product</th><th class="py-gutter-sm px-gutter-sm">SKU</th><th class="py-gutter-sm px-gutter-sm">Price</th><th class="py-gutter-sm px-gutter-sm">Stock</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
+        <tbody class="divide-y divide-outline-variant">
+        @foreach (var product in Model.Products)
+        {
+          <tr>
+            <td class="py-gutter-sm px-gutter-md"><div class="flex items-center gap-gutter-sm"><img src="@product.ImageUrl" alt="@product.Title" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-10 h-10 rounded border border-outline-variant object-contain p-1" /><span class="font-semibold">@product.Title</span></div></td>
+            <td class="py-gutter-sm px-gutter-sm font-mono text-label-sm">@product.Sku</td>
+            <td class="py-gutter-sm px-gutter-sm tabular-nums">@product.Price.ToString("N0") MAD</td>
+            <td class="py-gutter-sm px-gutter-sm tabular-nums @(product.Stock <= 10 ? "text-error font-semibold" : "")">@product.Stock</td>
+            <td class="py-gutter-sm px-gutter-md text-right"><form asp-action="DeleteProduct" method="post"><input type="hidden" name="id" value="@product.Id" /><button type="submit" class="text-error text-label-md hover:underline">Delete</button></form></td>
+          </tr>
+        }
+        </tbody>
+      </table></div>
+    }
+  </section>
+</div>

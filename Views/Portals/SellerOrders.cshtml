@@ -1,0 +1,57 @@
+@model ShopSmart.Models.SellerDashboardViewModel
+@{
+    ViewData["Title"] = "Orders";
+    var store = Model.Store;
+}
+
+<div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-action="Seller" class="hover:underline">Seller workspace</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Orders</span></nav>
+
+  @if (TempData["SellerMessage"] is string sellerMessage)
+  {
+    <div role="status" class="bg-secondary-container text-secondary border border-secondary/30 rounded-md p-gutter-md font-semibold text-body-sm">@sellerMessage</div>
+  }
+  @if (TempData["SellerError"] is string sellerError)
+  {
+    <div role="alert" class="border border-error/30 bg-surface rounded-md p-gutter-md font-semibold text-body-sm text-error">@sellerError</div>
+  }
+
+  <div><p class="text-label-md font-semibold text-secondary">SELLER PORTAL</p><h1 class="font-headline text-headline-lg mt-1">Orders</h1><p class="text-body-md text-on-surface-muted mt-1">Orders containing products from @store.Name.</p></div>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden" aria-label="Store orders">
+    <div class="p-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-md">@Model.OrderCount order(s)</h2><p class="text-body-sm text-on-surface-muted mt-1">Your store's share of each order is shown below.</p></div>
+    @if (Model.Orders.Count == 0)
+    {
+      <p class="p-gutter-lg text-body-md text-on-surface-muted">No orders for this store yet.</p>
+    }
+    else
+    {
+      <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-body-sm">
+        <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Order</th><th class="py-gutter-sm px-gutter-sm">Customer</th><th class="py-gutter-sm px-gutter-sm">Status</th><th class="py-gutter-sm px-gutter-md text-right">Store total</th><th class="py-gutter-sm px-gutter-md">Update status</th></tr></thead>
+        <tbody class="divide-y divide-outline-variant">
+        @foreach (var order in Model.Orders)
+        {
+          <tr>
+            <td class="py-gutter-md px-gutter-md font-mono text-label-sm">@order.OrderId</td>
+            <td class="py-gutter-md px-gutter-sm">@order.CustomerName</td>
+            <td class="py-gutter-md px-gutter-sm"><span class="px-gutter-sm py-1 bg-surface-muted rounded-sm">@order.Status</span></td>
+            <td class="py-gutter-md px-gutter-md text-right font-semibold tabular-nums">@order.VendorTotal.ToString("N0") MAD</td>
+            <td class="py-gutter-md px-gutter-md">
+              <form asp-action="UpdateOrderStatus" method="post" class="flex items-center gap-gutter-xs">
+                <input type="hidden" name="id" value="@order.OrderId" />
+                <select name="status" aria-label="New status for order @order.OrderId" class="border border-outline rounded px-gutter-sm py-gutter-xs text-body-sm">
+                  @foreach (var status in new[] { "Confirmed", "Preparing", "In Transit", "Delivered" })
+                  {
+                    <option value="@status" selected="@(string.Equals(order.Status, status, StringComparison.OrdinalIgnoreCase))">@status</option>
+                  }
+                </select>
+                <button type="submit" class="bg-secondary text-on-secondary px-gutter-sm py-gutter-xs rounded text-label-md hover:bg-secondary/90">Save</button>
+              </form>
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table></div>
+    }
+  </section>
+</div>
