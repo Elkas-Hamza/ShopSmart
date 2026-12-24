@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Customer Account";
     var activeOrders = Model.Where(o => !o.Status.Equals("Delivered", StringComparison.OrdinalIgnoreCase)).ToList();
+    var productImageUrls = ViewBag.ProductImageUrls as Dictionary<int, string> ?? new Dictionary<int, string>();
 }
 
 <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
@@ -13,14 +14,80 @@
 
   @if (activeOrders.Count > 0)
   {
-    <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
-      <div class="p-gutter-lg border-b border-outline-variant"><h2 class="font-headline text-headline-md">Active delivery tracking</h2><p class="text-body-sm text-on-surface-muted mt-1">@activeOrders.Count active order(s)</p></div>
+    <section aria-labelledby="active-orders-heading" class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-xs">
+        <div><p class="text-label-md font-semibold text-secondary">YOUR PURCHASES</p><h2 id="active-orders-heading" class="font-headline text-headline-md mt-1">Active delivery tracking</h2><p class="text-body-sm text-on-surface-muted mt-1">Follow the latest progress for your order(s).</p></div>
+        <span class="inline-flex w-fit items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined text-label-md" aria-hidden="true">local_shipping</span>@activeOrders.Count active order(s)</span>
+      </div>
+
       @foreach (var order in activeOrders)
       {
-        <div class="p-gutter-lg border-b border-outline-variant last:border-b-0">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"><div><p class="font-mono text-label-md">@order.Id</p><p class="text-body-sm text-on-surface-muted mt-1">@order.Date · @order.City</p></div><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>@order.Status</span></div>
-          <div class="mt-gutter-md grid grid-cols-3 text-center text-label-sm"><div class="text-secondary"><span class="block material-symbols-outlined">task_alt</span>Confirmed</div><div class="text-secondary"><span class="block material-symbols-outlined">inventory_2</span>Preparing</div><div class="text-on-surface-muted"><span class="block material-symbols-outlined">local_shipping</span>In transit</div></div>
-        </div>
+        var currentStep = order.Status.Trim().ToLowerInvariant() switch
+        {
+          "confirmed" => 0,
+          "preparing" => 1,
+          "in transit" => 2,
+          "delivered" => 3,
+          _ => 0
+        };
+        var progressWidth = currentStep * 100 / 3;
+        var trackingSteps = new[]
+        {
+          (Name: "Confirmed", Icon: "task_alt"),
+          (Name: "Preparing", Icon: "inventory_2"),
+          (Name: "In transit", Icon: "local_shipping"),
+          (Name: "Delivered", Icon: "home" )
+        };
+
+        <article class="bg-surface-card border border-outline-variant rounded-lg shadow-sm overflow-hidden">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm px-gutter-lg py-gutter-md bg-surface border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-11 h-11 flex items-center justify-center rounded-md bg-primary-container text-primary"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+              <div><p class="text-label-sm uppercase tracking-wide text-on-surface-muted">Order reference</p><p class="font-mono text-title-md font-semibold">#@order.Id</p></div>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>@order.Status</span>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-gutter-lg p-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <p class="text-label-md font-semibold text-on-surface-muted">ITEMS IN THIS ORDER</p>
+              @foreach (var line in order.Lines)
+              {
+                var imageUrl = productImageUrls.GetValueOrDefault(line.ProductId, "/images/product-placeholder.svg");
+                <div class="flex items-center gap-gutter-md rounded-md border border-outline-variant p-gutter-sm">
+                  <img src="@imageUrl" alt="@line.ProductTitle" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-20 h-20 shrink-0 rounded-md bg-surface object-contain p-gutter-xs" />
+                  <div class="min-w-0 flex-1"><p class="text-body-md font-semibold">@line.ProductTitle</p><p class="text-body-sm text-on-surface-muted mt-1">Quantity: @line.Quantity</p></div>
+                  <p class="text-body-sm font-semibold tabular-nums text-right">@line.LineTotal.ToString("N0") MAD</p>
+                </div>
+              }
+            </div>
+            <div class="lg:min-w-48 lg:border-l lg:border-outline-variant lg:pl-gutter-lg flex lg:flex-col justify-between gap-gutter-md">
+              <div><p class="text-label-md font-semibold text-on-surface-muted">DELIVERY TO</p><p class="inline-flex items-center gap-gutter-xs text-body-md font-semibold mt-gutter-xs"><span class="material-symbols-outlined text-secondary" aria-hidden="true">location_on</span>@order.City</p></div>
+              <div><p class="text-label-md font-semibold text-on-surface-muted">ORDER DATE</p><p class="text-body-md mt-gutter-xs">@order.Date</p></div>
+              <div><p class="text-label-md font-semibold text-on-surface-muted">ORDER TOTAL</p><p class="font-headline text-headline-sm tabular-nums mt-gutter-xs">@order.Total.ToString("N0") MAD</p></div>
+            </div>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-lg border-t border-outline-variant bg-surface-card">
+            <div class="flex items-center justify-between gap-gutter-sm mb-gutter-lg"><h3 class="font-title text-title-md">Delivery progress</h3><span class="text-label-md text-secondary font-semibold">Step @(currentStep + 1) of @trackingSteps.Length</span></div>
+            <div class="relative px-2">
+              <div class="absolute left-[12.5%] right-[12.5%] top-4 h-1 rounded-full bg-outline-variant"><div class="h-full rounded-full bg-secondary transition-all" style="width: @progressWidth%"></div></div>
+              <ol class="relative grid grid-cols-4 gap-gutter-xs" aria-label="Order delivery progress">
+                @for (var stepIndex = 0; stepIndex < trackingSteps.Length; stepIndex++)
+                {
+                  var step = trackingSteps[stepIndex];
+                  var isComplete = stepIndex <= currentStep;
+                  var isCurrent = stepIndex == currentStep;
+                  <li class="flex flex-col items-center text-center">
+                    <span class="z-10 flex w-9 h-9 items-center justify-center rounded-full border-2 @(isComplete ? "border-secondary bg-secondary text-on-secondary" : "border-outline bg-surface-card text-on-surface-muted") @(isCurrent ? "ring-4 ring-secondary/20" : "")" @(isCurrent ? "aria-current=step" : "")><span class="material-symbols-outlined text-body-md" aria-hidden="true">@step.Icon</span></span>
+                    <span class="mt-gutter-sm text-label-sm sm:text-label-md @(isComplete ? "text-secondary font-semibold" : "text-on-surface-muted")">@step.Name</span>
+                    @if (isCurrent) { <span class="mt-1 text-label-sm text-on-surface-muted">Current status</span> }
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+        </article>
       }
     </section>
   }

@@ -108,6 +108,7 @@ public class SellerDashboardViewModel
     public SellerStore Store { get; set; } = new();
     public List<Product> Products { get; set; } = new();
     public List<VendorOrderRow> RecentOrders { get; set; } = new();
+    public List<VendorOrderRow> Orders { get; set; } = new();
     public int OrderCount { get; set; }
     public decimal Revenue { get; set; }
     public int LowStockCount { get; set; }

@@ -1,11 +1,11 @@
 @model ShopSmart.Models.SellerDashboardViewModel
 @{
-    ViewData["Title"] = "Seller Dashboard";
+    ViewData["Title"] = "Seller Overview";
     var store = Model.Store;
 }
 
 <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
-  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-controller="Shop" asp-action="Index" class="hover:underline">Home</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Seller portal</span></nav>
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><span class="text-on-surface">Seller workspace</span><span class="mx-gutter-xs">/</span><span>Overview</span></nav>
 
   @if (TempData["SellerMessage"] is string sellerMessage)
   {
@@ -21,65 +21,23 @@
     <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">verified</span> Verified seller</span>
   </div>
 
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md" aria-label="Store statistics">
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Store revenue</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.Revenue.ToString("N0") MAD</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">From this store's order lines</p></article>
-    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Active products</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.Products.Count</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">In @store.Name</p></article>
+    <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Active products</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.Products.Count</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Listed by @store.Name</p></article>
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Orders</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.OrderCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Containing this store's items</p></article>
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Low stock</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.LowStockCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">10 units or fewer</p></article>
   </section>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
-    <section class="lg:col-span-8 bg-surface-card border border-outline-variant rounded-md overflow-hidden">
-      <div class="p-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
-        <div><h2 class="font-title text-title-md">Product catalog</h2><p class="text-body-sm text-on-surface-muted mt-1">Manage products listed by @store.Name.</p></div>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-seller="@store.Name" class="text-label-md text-secondary hover:underline shrink-0">View store</a>
-      </div>
-      @if (Model.Products.Count == 0)
-      {
-        <p class="p-gutter-lg text-body-md text-on-surface-muted">No products in this store yet. Add one using the form.</p>
-      }
-      else
-      {
-        <div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-body-sm">
-          <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Product</th><th class="py-gutter-sm px-gutter-sm">SKU</th><th class="py-gutter-sm px-gutter-sm">Price</th><th class="py-gutter-sm px-gutter-sm">Stock</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
-          <tbody class="divide-y divide-outline-variant">
-          @foreach (var product in Model.Products)
-          {
-            <tr>
-              <td class="py-gutter-sm px-gutter-md"><div class="flex items-center gap-gutter-sm"><img src="@product.ImageUrl" alt="" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-10 h-10 rounded border border-outline-variant object-contain p-1" /><span class="font-semibold">@product.Title</span></div></td>
-              <td class="py-gutter-sm px-gutter-sm font-mono text-label-sm">@product.Sku</td>
-              <td class="py-gutter-sm px-gutter-sm tabular-nums">@product.Price.ToString("N0") MAD</td>
-              <td class="py-gutter-sm px-gutter-sm tabular-nums @(product.Stock <= 10 ? "text-error font-semibold" : "")">@product.Stock</td>
-              <td class="py-gutter-sm px-gutter-md text-right">
-                <form asp-controller="Portals" asp-action="DeleteProduct" method="post"><input type="hidden" name="id" value="@product.Id" /><button type="submit" class="text-error text-label-md hover:underline">Delete</button></form>
-              </td>
-            </tr>
-          }
-          </tbody>
-        </table></div>
-      }
-    </section>
-
-    <form asp-controller="Portals" asp-action="AddProduct" method="post" class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
-      <h2 class="font-title text-title-md border-b border-outline-variant pb-gutter-sm">Add a product</h2>
-      <p class="text-label-sm text-on-surface-muted">Published under @store.Name · @store.City</p>
-      <label class="text-label-md font-semibold">Product title<input type="text" name="title" required maxlength="160" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
-      <label class="text-label-md font-semibold">Category<select name="category" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md"><option>Computers &amp; Accessories</option><option>Audio &amp; Headphones</option><option>Mobile &amp; Accessories</option><option>Cables &amp; Connectivity</option><option>Home Appliances</option><option>Cameras &amp; Security</option><option>Office Electronics</option></select></label>
-      <label class="text-label-md font-semibold">SKU<input type="text" name="sku" maxlength="40" placeholder="@store.Code-NEW-001" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md font-mono" /></label>
-      <div class="grid grid-cols-2 gap-gutter-sm">
-        <label class="text-label-md font-semibold">Price (MAD)<input type="number" name="price" required min="1" step="0.01" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
-        <label class="text-label-md font-semibold">Stock<input type="number" name="stock" required min="0" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" /></label>
-      </div>
-      <label class="text-label-md font-semibold">Image URL (optional)<input type="url" name="imageUrl" placeholder="https://..." class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-sm" /></label>
-      <label class="text-label-md font-semibold">Description<textarea name="description" rows="3" maxlength="1000" class="mt-1 w-full border border-outline rounded px-gutter-sm py-gutter-sm text-body-md"></textarea></label>
-      <button type="submit" class="bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">Publish product</button>
-    </form>
-  </div>
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md" aria-label="Seller shortcuts">
+    <a asp-action="SellerProducts" class="bg-surface-card border border-outline-variant rounded-md p-gutter-md hover:border-secondary"><span class="material-symbols-outlined text-secondary" aria-hidden="true">inventory_2</span><h2 class="font-title text-title-md mt-gutter-xs">My products</h2><p class="text-body-sm text-on-surface-muted mt-1">Review and manage your store's listings.</p></a>
+    <a asp-action="NewProduct" class="bg-surface-card border border-outline-variant rounded-md p-gutter-md hover:border-secondary"><span class="material-symbols-outlined text-secondary" aria-hidden="true">add_box</span><h2 class="font-title text-title-md mt-gutter-xs">Add product</h2><p class="text-body-sm text-on-surface-muted mt-1">Publish a new item in your store.</p></a>
+    <a asp-action="SellerOrders" class="bg-surface-card border border-outline-variant rounded-md p-gutter-md hover:border-secondary"><span class="material-symbols-outlined text-secondary" aria-hidden="true">receipt_long</span><h2 class="font-title text-title-md mt-gutter-xs">Orders</h2><p class="text-body-sm text-on-surface-muted mt-1">See orders containing your products.</p></a>
+  </section>
 
   <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
     <div class="p-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
-      <div><h2 class="font-title text-title-md">Recent orders</h2><p class="text-body-sm text-on-surface-muted mt-1">Orders containing items from @store.Name, with this store's share.</p></div>
-      <span class="px-gutter-sm py-1 rounded-sm bg-surface-muted text-label-sm tabular-nums">@Model.OrderCount total</span>
+      <div><h2 class="font-title text-title-md">Recent orders</h2><p class="text-body-sm text-on-surface-muted mt-1">Recent purchases containing items from @store.Name.</p></div>
+      <a asp-action="SellerOrders" class="text-label-md text-secondary hover:underline shrink-0">View all orders</a>
     </div>
     @if (Model.RecentOrders.Count == 0)
     {

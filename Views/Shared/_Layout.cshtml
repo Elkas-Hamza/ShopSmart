@@ -9,6 +9,7 @@
     var accountEmail = User.Identity?.Name ?? string.Empty;
     var isCustomer = User.IsInRole("Customer");
     var isApplicant = isAuth && !isAdmin && !isVendor && !isCustomer;
+    var currentSellerPage = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     var roleLabel = isAdmin ? "Admin" : isVendor ? "Vendor" : isCustomer ? "Customer" : "Applicant";
     var topBarClass = isVendor ? "bg-secondary text-on-secondary" : "bg-primary text-on-primary";
 }
@@ -132,7 +133,7 @@
 
   <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant">
     <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-md flex flex-wrap md:flex-nowrap items-center justify-between gap-gutter-md">
-      <a asp-controller="Shop" asp-action="Index" class="flex items-center gap-gutter-sm shrink-0" aria-label="ShopSmart home">
+      <a asp-controller="@(isVendor ? "Portals" : "Shop")" asp-action="@(isVendor ? "Seller" : "Index")" class="flex items-center gap-gutter-sm shrink-0" aria-label="ShopSmart home">
         <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7L6 3H18L20 7V19C20 20.1 19.1 21 18 21H6C4.9 21 4 20.1 4 19V7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11C9 12.6569 10.3431 14 12 14C13.6569 14 15 12.6569 15 11" stroke="#E8A34A" stroke-width="2" stroke-linecap="round"/></svg>
         </span>
@@ -142,10 +143,13 @@
         </span>
       </a>
 
-      <form asp-controller="Shop" asp-action="Catalog" method="get" role="search" class="order-3 md:order-2 w-full md:max-w-xl flex items-center border border-outline rounded-md overflow-hidden focus-within:border-primary">
-        <input type="search" name="q" value="@Context.Request.Query["q"]" aria-label="Search products" placeholder="Search products, brands, or Moroccan sellers..." class="w-full border-0 px-gutter-md py-gutter-sm text-body-md focus:ring-0" />
-        <button type="submit" aria-label="Search" class="bg-secondary text-on-secondary px-gutter-md py-gutter-sm hover:bg-secondary/90"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
-      </form>
+      @if (!isVendor)
+      {
+        <form asp-controller="Shop" asp-action="Catalog" method="get" role="search" class="order-3 md:order-2 w-full md:max-w-xl flex items-center border border-outline rounded-md overflow-hidden focus-within:border-primary">
+          <input type="search" name="q" value="@Context.Request.Query["q"]" aria-label="Search products" placeholder="Search products, brands, or Moroccan sellers..." class="w-full border-0 px-gutter-md py-gutter-sm text-body-md focus:ring-0" />
+          <button type="submit" aria-label="Search" class="bg-secondary text-on-secondary px-gutter-md py-gutter-sm hover:bg-secondary/90"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+        </form>
+      }
 
       <div class="order-2 md:order-3 flex items-center gap-gutter-sm shrink-0">
         @if (!isAuth)
@@ -173,7 +177,7 @@
               </span>
             </a>
           }
-          else
+          else if (!isVendor)
           {
             <a asp-controller="Shop" asp-action="Account" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant hover:bg-surface" title="@accountEmail">
               <span class="material-symbols-outlined" aria-hidden="true">person</span>
@@ -187,23 +191,36 @@
             <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded hover:bg-surface text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span class="hidden sm:inline">Sign out</span></button>
           </form>
         }
-        <a asp-controller="Shop" asp-action="Cart" id="cart-link" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface">
-          <span class="material-symbols-outlined">shopping_cart</span><span class="text-label-lg">Cart</span>
-          <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary text-label-sm tabular-nums">@Cart.Count</span>
-        </a>
+        @if (!isVendor)
+        {
+          <a asp-controller="Shop" asp-action="Cart" id="cart-link" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline hover:bg-surface">
+            <span class="material-symbols-outlined">shopping_cart</span><span class="text-label-lg">Cart</span>
+            <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-secondary text-on-secondary text-label-sm tabular-nums">@Cart.Count</span>
+          </a>
+        }
       </div>
     </div>
 
-    <nav aria-label="Main categories" class="bg-surface border-t border-outline-variant">
+    <nav aria-label="@(isVendor ? "Seller workspace" : "Main categories")" class="bg-surface border-t border-outline-variant">
       <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex items-center gap-gutter-lg overflow-x-auto py-gutter-sm text-body-md whitespace-nowrap">
-        <a asp-controller="Shop" asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-primary font-semibold"><span class="material-symbols-outlined" aria-hidden="true">menu</span> All Categories</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Audio & Headphones" class="text-on-surface-muted hover:text-primary">Audio &amp; Headphones</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Computers & Accessories" class="text-on-surface-muted hover:text-primary">Computers</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Mobile & Accessories" class="text-on-surface-muted hover:text-primary">Mobile</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Cables & Connectivity" class="text-on-surface-muted hover:text-primary">Cables &amp; Connectivity</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Home Appliances" class="text-on-surface-muted hover:text-primary">Home Appliances</a>
-        <a asp-controller="Shop" asp-action="Catalog" asp-route-sort="rating-desc" class="text-secondary font-semibold">Best Sellers</a>
-        <a asp-controller="Shop" asp-action="Index" asp-fragment="featured-sellers" class="text-on-surface-muted hover:text-primary">Verified Sellers</a>
+        @if (isVendor)
+        {
+          <a asp-controller="Portals" asp-action="Seller" class="inline-flex items-center gap-gutter-xs @(currentSellerPage == "Seller" ? "text-primary font-semibold" : "text-on-surface-muted hover:text-primary")"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span> Overview</a>
+          <a asp-controller="Portals" asp-action="SellerProducts" class="@(currentSellerPage == "SellerProducts" ? "text-primary font-semibold" : "text-on-surface-muted hover:text-primary")">My products</a>
+          <a asp-controller="Portals" asp-action="NewProduct" class="@(currentSellerPage == "NewProduct" ? "text-primary font-semibold" : "text-on-surface-muted hover:text-primary")">Add product</a>
+          <a asp-controller="Portals" asp-action="SellerOrders" class="@(currentSellerPage == "SellerOrders" ? "text-primary font-semibold" : "text-on-surface-muted hover:text-primary")">Orders</a>
+        }
+        else
+        {
+          <a asp-controller="Shop" asp-action="Catalog" class="inline-flex items-center gap-gutter-xs text-primary font-semibold"><span class="material-symbols-outlined" aria-hidden="true">menu</span> All Categories</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Audio & Headphones" class="text-on-surface-muted hover:text-primary">Audio &amp; Headphones</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Computers & Accessories" class="text-on-surface-muted hover:text-primary">Computers</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Mobile & Accessories" class="text-on-surface-muted hover:text-primary">Mobile</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Cables & Connectivity" class="text-on-surface-muted hover:text-primary">Cables &amp; Connectivity</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-category="Home Appliances" class="text-on-surface-muted hover:text-primary">Home Appliances</a>
+          <a asp-controller="Shop" asp-action="Catalog" asp-route-sort="rating-desc" class="text-secondary font-semibold">Best Sellers</a>
+          <a asp-controller="Shop" asp-action="Index" asp-fragment="featured-sellers" class="text-on-surface-muted hover:text-primary">Verified Sellers</a>
+        }
       </div>
     </nav>
   </header>
@@ -213,11 +230,27 @@
   <footer class="bg-primary text-on-primary mt-section">
     <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl text-body-sm">
       <div><a asp-controller="Shop" asp-action="Index" class="font-headline text-headline-sm">ShopSmart Morocco</a><p class="mt-gutter-sm text-on-primary/80">A marketplace connecting shoppers with independent Moroccan sellers.</p></div>
-      <div><h2 class="font-semibold mb-gutter-sm">Shop</h2><ul class="space-y-gutter-xs"><li><a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Product catalog</a></li><li><a asp-controller="Shop" asp-action="Account" class="hover:underline">Order tracking</a></li>
-        @if (!isAuth) { <li><a asp-controller="Account" asp-action="RegisterVendor" class="hover:underline">Become a seller</a></li> }
-        else if (isCustomer) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Become a seller</a></li> }
-        else if (isApplicant) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Application status</a></li> }
-      </ul></div>
+      <div>
+        @if (isVendor)
+        {
+          <h2 class="font-semibold mb-gutter-sm">Seller workspace</h2>
+          <ul class="space-y-gutter-xs">
+            <li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Overview</a></li>
+            <li><a asp-controller="Portals" asp-action="SellerProducts" class="hover:underline">My products</a></li>
+            <li><a asp-controller="Portals" asp-action="NewProduct" class="hover:underline">Add a product</a></li>
+            <li><a asp-controller="Portals" asp-action="SellerOrders" class="hover:underline">Orders</a></li>
+          </ul>
+        }
+        else
+        {
+          <h2 class="font-semibold mb-gutter-sm">Shop</h2>
+          <ul class="space-y-gutter-xs"><li><a asp-controller="Shop" asp-action="Catalog" class="hover:underline">Product catalog</a></li><li><a asp-controller="Shop" asp-action="Account" class="hover:underline">Order tracking</a></li>
+            @if (!isAuth) { <li><a asp-controller="Account" asp-action="RegisterVendor" class="hover:underline">Become a seller</a></li> }
+            else if (isCustomer) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Become a seller</a></li> }
+            else if (isApplicant) { <li><a asp-controller="Account" asp-action="Apply" class="hover:underline">Application status</a></li> }
+          </ul>
+        }
+      </div>
       <div><h2 class="font-semibold mb-gutter-sm">Marketplace</h2><ul class="space-y-gutter-xs">
         @if (User.IsInRole("Vendor")) { <li><a asp-controller="Portals" asp-action="Seller" class="hover:underline">Seller portal</a></li> }
         @if (User.IsInRole("Admin")) { <li><a asp-controller="Portals" asp-action="Admin" class="hover:underline">Admin console</a></li> }
@@ -228,7 +261,7 @@
     <div class="border-t border-on-primary/20 py-gutter-md text-center text-label-sm text-on-primary/70">© 2026 ShopSmart Morocco · Demo marketplace</div>
   </footer>
 
-  @if (TempData["CartAdded"] is string addedProduct)
+  @if (!isVendor && TempData["CartAdded"] is string addedProduct)
   {
     <div id="cart-toast" class="cart-toast toast-in" role="status" aria-live="polite">
       <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>

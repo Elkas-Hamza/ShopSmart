@@ -78,11 +78,38 @@ public class PortalsController : Controller
     [Authorize(Roles = AppRoles.Vendor)]
     public async Task<IActionResult> Seller()
     {
+        var model = await GetSellerDashboardAsync();
+        return model is null ? RedirectToAction("Apply", "Account") : View(model);
+    }
+
+    [Authorize(Roles = AppRoles.Vendor)]
+    public async Task<IActionResult> SellerProducts()
+    {
+        var model = await GetSellerDashboardAsync();
+        return model is null ? RedirectToAction("Apply", "Account") : View(model);
+    }
+
+    [Authorize(Roles = AppRoles.Vendor)]
+    public async Task<IActionResult> NewProduct()
+    {
+        var model = await GetSellerDashboardAsync();
+        return model is null ? RedirectToAction("Apply", "Account") : View(model);
+    }
+
+    [Authorize(Roles = AppRoles.Vendor)]
+    public async Task<IActionResult> SellerOrders()
+    {
+        var model = await GetSellerDashboardAsync();
+        return model is null ? RedirectToAction("Apply", "Account") : View(model);
+    }
+
+    private async Task<SellerDashboardViewModel?> GetSellerDashboardAsync()
+    {
         var userId = CurrentUserId() ?? 0;
         var store = await _db.Sellers.AsNoTracking()
             .FirstOrDefaultAsync(s => s.OwnerId == userId && s.Status == "Approved");
         if (store is null)
-            return RedirectToAction("Apply", "Account");
+            return null;
 
         var products = await _db.Products.AsNoTracking()
             .Where(p => p.Seller == store.Name)
@@ -111,16 +138,16 @@ public class PortalsController : Controller
             .OrderByDescending(r => r.OrderId)
             .ToList();
 
-        var model = new SellerDashboardViewModel
+        return new SellerDashboardViewModel
         {
             Store = store,
             Products = products,
             RecentOrders = rows.Take(5).ToList(),
+            Orders = rows,
             OrderCount = rows.Count,
             Revenue = rows.Sum(r => r.VendorTotal),
             LowStockCount = products.Count(p => p.Stock <= 10)
         };
-        return View(model);
     }
 
     [HttpPost]
@@ -135,7 +162,7 @@ public class PortalsController : Controller
         if (string.IsNullOrWhiteSpace(title) || price <= 0 || stock < 0)
         {
             TempData["SellerError"] = "Please enter a product title, a price greater than zero and a non-negative stock.";
-            return RedirectToAction(nameof(Seller));
+            return RedirectToAction(nameof(NewProduct));
         }
 
         var productSku = string.IsNullOrWhiteSpace(sku) ? await NextSkuAsync(store) : sku.Trim();
@@ -160,7 +187,7 @@ public class PortalsController : Controller
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
         TempData["SellerMessage"] = $"'{product.Title}' was published in {store.Name}.";
-        return RedirectToAction(nameof(Seller));
+        return RedirectToAction(nameof(SellerProducts));
     }
 
     [HttpPost]
@@ -181,7 +208,38 @@ public class PortalsController : Controller
             TempData["SellerMessage"] = $"'{product.Title}' was removed.";
         }
 
-        return RedirectToAction(nameof(Seller));
+        return RedirectToAction(nameof(SellerProducts));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = AppRoles.Vendor)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateOrderStatus(int id, string status)
+    {
+        var userId = CurrentUserId() ?? 0;
+        var store = await _db.Sellers.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.OwnerId == userId && s.Status == "Approved");
+        if (store is null)
+            return Forbid();
+
+        var allowedStatuses = new[] { "Confirmed", "Preparing", "In Transit", "Delivered" };
+        var newStatus = allowedStatuses.FirstOrDefault(value =>
+            string.Equals(value, status?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (newStatus is null)
+        {
+            TempData["SellerError"] = "Choose a valid order status.";
+            return RedirectToAction(nameof(SellerOrders));
+        }
+
+        var order = await _db.Orders.FirstOrDefaultAsync(o =>
+            o.Id == id && o.Lines.Any(line => line.Seller == store.Name));
+        if (order is null)
+            return NotFound();
+
+        order.Status = newStatus;
+        await _db.SaveChangesAsync();
+        TempData["SellerMessage"] = $"Order #{order.Id} status changed to {newStatus}.";
+        return RedirectToAction(nameof(SellerOrders));
     }
 
     private async Task<string> NextSkuAsync(SellerStore store)

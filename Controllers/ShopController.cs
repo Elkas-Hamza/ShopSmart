@@ -25,8 +25,14 @@ public class ShopController : Controller
         return int.TryParse(value, out var id) ? id : null;
     }
 
+    private IActionResult? RedirectVendorToSellerPortal()
+        => User.IsInRole(AppRoles.Vendor) ? RedirectToAction("Seller", "Portals") : null;
+
     public async Task<IActionResult> Index()
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         var products = await _db.Products.AsNoTracking().OrderBy(p => p.Id).ToListAsync();
         ViewBag.Sellers = await GetSellersWithCountsAsync(onlyWithProducts: true);
         return View(products);
@@ -43,6 +49,9 @@ public class ShopController : Controller
         double? minRating = null,
         int page = 1)
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         var published = _db.Products.AsNoTracking().Where(p => p.Status == "Published");
 
         var categoryGroups = await published
@@ -121,6 +130,9 @@ public class ShopController : Controller
 
     public async Task<IActionResult> Product(int? id = null)
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         var product = id.HasValue
             ? await _db.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id.Value)
             : null;
@@ -139,11 +151,20 @@ public class ShopController : Controller
         return View(product);
     }
 
-    public IActionResult Cart() => View(_cart.GetCart());
+    public IActionResult Cart()
+    {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
+        return View(_cart.GetCart());
+    }
 
     [HttpPost]
     public async Task<IActionResult> AddToCart(int productId, int quantity = 1, string returnUrl = "/Shop/Index")
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         var addedTitle = await _db.Products.AsNoTracking()
             .Where(p => p.Id == productId && p.Stock > 0)
             .Select(p => p.Title)
@@ -162,6 +183,9 @@ public class ShopController : Controller
     [HttpPost]
     public IActionResult UpdateCartQty(int productId, int delta)
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         _cart.UpdateQuantity(productId, delta);
         return RedirectToAction(nameof(Cart));
     }
@@ -169,17 +193,29 @@ public class ShopController : Controller
     [HttpPost]
     public IActionResult RemoveFromCart(int productId)
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         _cart.Remove(productId);
         return RedirectToAction(nameof(Cart));
     }
 
     [Authorize]
-    public IActionResult Checkout() => View(_cart.GetCart());
+    public IActionResult Checkout()
+    {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
+        return View(_cart.GetCart());
+    }
 
     [HttpPost]
     [Authorize]
     public async Task<IActionResult> PlaceOrder(string firstName, string lastName, string city, string paymentMethod)
     {
+        if (RedirectVendorToSellerPortal() is { } redirect)
+            return redirect;
+
         var cart = _cart.GetCart();
         if (cart.Count == 0)
             return RedirectToAction(nameof(Cart));
@@ -225,6 +261,11 @@ public class ShopController : Controller
             .Where(o => o.CustomerId == userId)
             .OrderByDescending(o => o.Id)
             .ToListAsync();
+
+        var productIds = orders.SelectMany(o => o.Lines).Select(l => l.ProductId).Distinct().ToList();
+        ViewBag.ProductImageUrls = await _db.Products.AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.ImageUrl);
 
         var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
         ViewBag.DisplayName = user?.DisplayName;
