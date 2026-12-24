@@ -1,0 +1,38 @@
+@model ShopSmart.Models.AdminUserEditModel
+@{
+    ViewData["Title"] = "Edit user";
+    ViewData["AdminPage"] = true;
+}
+
+<div class="max-w-3xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-on-surface-muted"><a asp-action="Admin" class="hover:underline">Admin console</a><span class="mx-gutter-xs">/</span><span class="text-on-surface">Edit user</span></nav>
+
+  <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg">
+    <h1 class="font-headline text-headline-md">Edit user contact details</h1>
+    <p class="text-body-sm text-on-surface-muted mt-gutter-xs">Role: <strong class="text-on-surface">@Model.RoleName</strong></p>
+
+    <form asp-action="EditUser" method="post" class="mt-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <input type="hidden" asp-for="Id" />
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Full name</span>
+        <input asp-for="DisplayName" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="DisplayName" class="text-error text-label-sm"></span>
+      </label>
+      <label class="flex flex-col gap-gutter-xs text-label-md">
+        <span>Email</span>
+        <input asp-for="Email" type="email" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="Email" class="text-error text-label-sm"></span>
+      </label>
+      <label class="sm:col-span-2 flex flex-col gap-gutter-xs text-label-md">
+        <span>City</span>
+        <input asp-for="City" class="border border-outline rounded px-gutter-sm py-gutter-sm text-body-md" />
+        <span asp-validation-for="City" class="text-error text-label-sm"></span>
+      </label>
+
+      <div class="sm:col-span-2 flex flex-wrap items-center gap-gutter-sm pt-gutter-sm">
+        <button type="submit" class="bg-secondary text-on-secondary px-gutter-lg py-gutter-sm rounded font-label text-label-lg">Save changes</button>
+        <a asp-action="AdminUsers" class="px-gutter-lg py-gutter-sm rounded border border-outline hover:bg-surface text-label-lg">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>

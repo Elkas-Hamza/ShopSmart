@@ -1,0 +1,44 @@
+@{
+    var currentSection = ViewData["AdminSection"] as string ?? "dashboard";
+    string NavClass(string section) => currentSection == section
+        ? "px-gutter-sm py-gutter-xs rounded bg-surface font-semibold text-primary"
+        : "px-gutter-sm py-gutter-xs rounded hover:bg-surface";
+}
+<div class="bg-primary text-on-primary">
+  <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xs flex items-center justify-between gap-gutter-md text-label-md">
+    <span class="inline-flex items-center gap-gutter-xs font-semibold"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span> Administration · Platform operations</span>
+    <span class="hidden sm:inline">Currency: MAD</span>
+  </div>
+</div>
+
+<header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant">
+  <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+    <a asp-controller="Portals" asp-action="Admin" class="flex items-center gap-gutter-sm shrink-0" aria-label="Admin dashboard">
+      <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+      </span>
+      <span class="flex flex-col">
+        <span class="font-headline text-headline-sm leading-none">ShopSmart Admin</span>
+        <span class="text-label-sm text-on-surface-muted">Back office</span>
+      </span>
+    </a>
+
+    <nav aria-label="Admin sections" class="flex flex-wrap items-center gap-gutter-xs text-label-lg">
+      <a asp-controller="Portals" asp-action="Admin" class="@NavClass("dashboard")">Dashboard</a>
+      <a asp-controller="Portals" asp-action="AdminRequests" class="@NavClass("requests")">Seller requests</a>
+      <a asp-controller="Portals" asp-action="AdminVendors" class="@NavClass("vendors")">Vendors</a>
+      <a asp-controller="Portals" asp-action="AdminUsers" class="@NavClass("users")">Users</a>
+      <a asp-controller="Shop" asp-action="Index" class="px-gutter-sm py-gutter-xs rounded text-secondary font-semibold hover:bg-surface">View store</a>
+    </nav>
+
+    <div class="flex items-center gap-gutter-sm shrink-0">
+      <span class="flex flex-col leading-tight text-right" title="@User.Identity?.Name">
+        <span class="text-label-lg max-w-40 truncate">@(User.FindFirst("display_name")?.Value ?? User.Identity?.Name)</span>
+        <span class="text-label-sm font-semibold uppercase tracking-wide text-on-surface-muted">Admin</span>
+      </span>
+      <form asp-controller="Account" asp-action="Logout" method="post" class="inline-flex">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant hover:bg-surface text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Sign out</button>
+      </form>
+    </div>
+  </div>
+</header>

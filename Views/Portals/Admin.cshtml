@@ -1,6 +1,16 @@
 @model ShopSmart.Models.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Administrator Dashboard";
+    var section = ViewData["AdminSection"] as string ?? "dashboard";
+    var all = section == "dashboard";
+    var pageTitle = section switch
+    {
+        "requests" => "Seller requests",
+        "vendors" => "Vendors",
+        "users" => "Users",
+        _ => "Marketplace overview"
+    };
+    ViewData["Title"] = pageTitle;
+    ViewData["AdminPage"] = true;
 }
 
 <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
@@ -14,20 +24,25 @@
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
     <div>
       <p class="text-label-md font-semibold text-secondary">ADMIN CONSOLE</p>
-      <h1 class="font-headline text-headline-lg mt-1">Marketplace overview</h1>
+      <h1 class="font-headline text-headline-lg mt-1">@pageTitle</h1>
       <p class="text-body-md text-on-surface-muted mt-1">Platform operations and seller governance. Signed in as @User.Identity?.Name.</p>
     </div>
     <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-secondary text-label-md font-semibold"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> System healthy</span>
   </div>
 
+  @if (all)
+  {
   <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Products</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.ProductCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Stored in MySQL</p></article>
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Orders</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.OrderCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">All customer orders</p></article>
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Seller requests</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.PendingRequestCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Awaiting review</p></article>
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md"><p class="text-label-md text-on-surface-muted">Registered sellers</p><p class="font-headline text-headline-md tabular-nums mt-gutter-xs">@Model.RegisteredSellerCount</p><p class="text-label-sm text-on-surface-muted mt-gutter-xs">Approved stores</p></article>
   </section>
+  }
 
-  <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+  @if (all || section == "requests")
+  {
+  <section id="requests" class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
     <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
       <div><h2 class="font-title text-title-md">Seller approval requests</h2><p class="text-body-sm text-on-surface-muted mt-1">Review pending merchant registrations. Approving a store makes its owner a Vendor.</p></div>
       <span class="px-gutter-sm py-1 rounded-sm bg-surface-muted text-label-sm tabular-nums">@Model.Requests.Count pending</span>
@@ -61,11 +76,14 @@
       </table></div>
     }
   </section>
+  }
 
-  <section class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+  @if (all || section == "vendors")
+  {
+  <section id="vendors" class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
     <div class="p-gutter-md border-b border-outline-variant"><h2 class="font-title text-title-md">Registered vendors</h2><p class="text-body-sm text-on-surface-muted mt-1">Stores approved to sell on the marketplace.</p></div>
     <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-body-sm">
-      <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Store</th><th class="py-gutter-sm px-gutter-sm">Owner account</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">Specialty</th><th class="py-gutter-sm px-gutter-md">Status</th></tr></thead>
+      <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Store</th><th class="py-gutter-sm px-gutter-sm">Owner account</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">Specialty</th><th class="py-gutter-sm px-gutter-md">Status</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
       <tbody class="divide-y divide-outline-variant">
       @foreach (var vendor in Model.Vendors)
       {
@@ -75,12 +93,41 @@
           <td class="py-gutter-md px-gutter-sm">@vendor.City</td>
           <td class="py-gutter-md px-gutter-sm">@vendor.Specialty</td>
           <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-1 rounded-sm bg-secondary-container text-secondary text-label-sm font-semibold">@vendor.Status</span></td>
+          <td class="py-gutter-md px-gutter-md text-right"><a asp-action="EditSeller" asp-route-id="@vendor.Id" class="px-gutter-sm py-1 rounded border border-outline text-label-sm font-semibold hover:bg-surface">Modifier</a></td>
         </tr>
       }
       </tbody>
     </table></div>
   </section>
+  }
 
+  @if (all || section == "users")
+  {
+  <section id="users" class="bg-surface-card border border-outline-variant rounded-md overflow-hidden">
+    <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div><h2 class="font-title text-title-md">Users</h2><p class="text-body-sm text-on-surface-muted mt-1">All accounts. Admins can edit contact details.</p></div>
+      <span class="px-gutter-sm py-1 rounded-sm bg-surface-muted text-label-sm tabular-nums">@Model.Users.Count accounts</span>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-body-sm">
+      <thead class="bg-surface text-label-md text-on-surface-muted"><tr><th class="py-gutter-sm px-gutter-md">Name</th><th class="py-gutter-sm px-gutter-sm">Email</th><th class="py-gutter-sm px-gutter-sm">City</th><th class="py-gutter-sm px-gutter-sm">Role</th><th class="py-gutter-sm px-gutter-md text-right">Action</th></tr></thead>
+      <tbody class="divide-y divide-outline-variant">
+      @foreach (var user in Model.Users)
+      {
+        <tr>
+          <td class="py-gutter-md px-gutter-md font-semibold">@user.DisplayName</td>
+          <td class="py-gutter-md px-gutter-sm">@user.Email</td>
+          <td class="py-gutter-md px-gutter-sm">@user.City</td>
+          <td class="py-gutter-md px-gutter-sm"><span class="px-gutter-sm py-1 rounded-sm bg-surface-muted">@(user.Role?.Name ?? "No role yet")</span></td>
+          <td class="py-gutter-md px-gutter-md text-right"><a asp-action="EditUser" asp-route-id="@user.Id" class="px-gutter-sm py-1 rounded border border-outline text-label-sm font-semibold hover:bg-surface">Modifier</a></td>
+        </tr>
+      }
+      </tbody>
+    </table></div>
+  </section>
+  }
+
+  @if (all)
+  {
   <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
     <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md">
       <h2 class="font-title text-title-md">User &amp; role management</h2>
@@ -92,4 +139,5 @@
       <a asp-controller="Shop" asp-action="Catalog" class="inline-flex mt-gutter-md text-secondary font-semibold hover:underline">Review product catalogue</a>
     </article>
   </section>
+  }
 </div>

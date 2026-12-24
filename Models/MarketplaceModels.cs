@@ -93,6 +93,7 @@ public class AdminDashboardViewModel
     public int UserCount { get; set; }
     public List<SellerStore> Requests { get; set; } = new();
     public List<SellerStore> Vendors { get; set; } = new();
+    public List<AppUser> Users { get; set; } = new();
 }
 
 public class VendorOrderRow
