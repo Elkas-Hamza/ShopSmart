@@ -38,7 +38,20 @@
             <td class="py-gutter-sm px-gutter-md"><div class="flex items-center gap-gutter-sm"><img src="@product.ImageUrl" alt="@product.Title" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-10 h-10 rounded border border-outline-variant object-contain p-1" /><span class="font-semibold">@product.Title</span></div></td>
             <td class="py-gutter-sm px-gutter-sm font-mono text-label-sm">@product.Sku</td>
             <td class="py-gutter-sm px-gutter-sm tabular-nums">@product.Price.ToString("N0") MAD</td>
-            <td class="py-gutter-sm px-gutter-sm tabular-nums @(product.Stock <= 10 ? "text-error font-semibold" : "")">@product.Stock</td>
+            <td class="py-gutter-sm px-gutter-sm">
+              @if (product.Stock <= 0)
+              {
+                <span class="inline-flex items-center gap-gutter-xs rounded-full bg-red-100 px-gutter-sm py-gutter-xs text-label-sm font-bold text-red-800"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">do_not_disturb_on</span>Out of stock</span>
+              }
+              else if (product.Stock <= 10)
+              {
+                <span class="inline-flex items-center gap-gutter-xs rounded-full bg-amber-100 px-gutter-sm py-gutter-xs text-label-sm font-semibold text-amber-800"><span class="material-symbols-outlined text-label-sm" aria-hidden="true">warning</span>Low · @product.Stock left</span>
+              }
+              else
+              {
+                <span class="text-body-sm font-semibold text-secondary">In stock · @product.Stock</span>
+              }
+            </td>
             <td class="py-gutter-sm px-gutter-md text-right"><form asp-action="DeleteProduct" method="post"><input type="hidden" name="id" value="@product.Id" /><button type="submit" class="text-error text-label-md hover:underline">Delete</button></form></td>
           </tr>
         }

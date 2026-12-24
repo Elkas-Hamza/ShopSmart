@@ -42,8 +42,7 @@ public class CartService
             if (!products.TryGetValue(productId, out var product))
                 continue;
 
-            var max = Math.Max(1, product.Stock);
-            items.Add(new CartItem { Product = product, Quantity = Math.Clamp(quantity, 1, max) });
+            items.Add(new CartItem { Product = product, Quantity = Math.Max(1, quantity) });
         }
 
         return items;
@@ -52,7 +51,7 @@ public class CartService
     public void Add(int productId, int quantity = 1)
     {
         var product = _db.Products.AsNoTracking().FirstOrDefault(p => p.Id == productId);
-        if (product is null || product.Stock <= 0)
+        if (product is null || product.Status != "Published" || product.Stock <= 0)
             return;
 
         var quantities = LoadQuantities();

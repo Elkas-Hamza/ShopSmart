@@ -1,3 +1,4 @@
+using System.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -166,7 +167,7 @@ public class ShopController : Controller
             return redirect;
 
         var addedTitle = await _db.Products.AsNoTracking()
-            .Where(p => p.Id == productId && p.Stock > 0)
+            .Where(p => p.Id == productId && p.Status == "Published" && p.Stock > 0)
             .Select(p => p.Title)
             .FirstOrDefaultAsync();
         if (addedTitle is not null)
@@ -206,7 +207,14 @@ public class ShopController : Controller
         if (RedirectVendorToSellerPortal() is { } redirect)
             return redirect;
 
-        return View(_cart.GetCart());
+        var cart = _cart.GetCart();
+        if (cart.Any(item => item.Product.Stock < item.Quantity || item.Product.Status != "Published"))
+        {
+            TempData["CartError"] = "Your cart has an out-of-stock or unavailable product. Remove it or reduce its quantity before checking out.";
+            return RedirectToAction(nameof(Cart));
+        }
+
+        return View(cart);
     }
 
     [HttpPost]
@@ -216,37 +224,67 @@ public class ShopController : Controller
         if (RedirectVendorToSellerPortal() is { } redirect)
             return redirect;
 
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var cart = _cart.GetCart();
         if (cart.Count == 0)
+        {
+            await transaction.RollbackAsync();
             return RedirectToAction(nameof(Cart));
+        }
 
-        var subtotal = cart.Sum(i => i.Product.Price * i.Quantity);
+        var productIds = cart.Select(item => item.Product.Id).ToList();
+        var products = await _db.Products
+            .Where(product => productIds.Contains(product.Id))
+            .ToDictionaryAsync(product => product.Id);
+
+        foreach (var item in cart)
+        {
+            if (!products.TryGetValue(item.Product.Id, out var product) || product.Status != "Published" || product.Stock <= 0)
+            {
+                await transaction.RollbackAsync();
+                TempData["CartError"] = $"'{item.Product.Title}' is out of stock or no longer available. Remove it from your cart to continue.";
+                return RedirectToAction(nameof(Cart));
+            }
+
+            if (product.Stock < item.Quantity)
+            {
+                await transaction.RollbackAsync();
+                TempData["CartError"] = $"Only {product.Stock} unit(s) of '{product.Title}' remain. Update your cart quantity and try again.";
+                return RedirectToAction(nameof(Cart));
+            }
+        }
+
         const decimal shipping = 35m;
-        var userId = CurrentUserId() ?? 0;
-
+        var subtotal = cart.Sum(item => products[item.Product.Id].Price * item.Quantity);
         var order = new OrderRecord
         {
             Date = DateTime.UtcNow.ToString("dd MMM yyyy"),
-            CustomerId = userId,
+            CustomerId = CurrentUserId() ?? 0,
             CustomerName = $"{firstName} {lastName}".Trim(),
             City = string.IsNullOrWhiteSpace(city) ? "Casablanca" : city,
-            Seller = string.Join(", ", cart.Select(c => c.Product.Seller).Distinct()),
+            Seller = string.Join(", ", cart.Select(item => products[item.Product.Id].Seller).Distinct()),
             Status = "Confirmed",
             PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "COD" : paymentMethod,
             Total = subtotal + shipping,
-            Lines = cart.Select(item => new OrderLine
+            Lines = cart.Select(item =>
             {
-                ProductId = item.Product.Id,
-                ProductTitle = item.Product.Title,
-                Seller = item.Product.Seller,
-                UnitPrice = item.Product.Price,
-                Quantity = item.Quantity,
-                LineTotal = item.Product.Price * item.Quantity
+                var product = products[item.Product.Id];
+                product.Stock -= item.Quantity;
+                return new OrderLine
+                {
+                    ProductId = product.Id,
+                    ProductTitle = product.Title,
+                    Seller = product.Seller,
+                    UnitPrice = product.Price,
+                    Quantity = item.Quantity,
+                    LineTotal = product.Price * item.Quantity
+                };
             }).ToList()
         };
 
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
         _cart.Clear();
         TempData["ConfirmedOrderId"] = order.Id;
         return RedirectToAction(nameof(Account));

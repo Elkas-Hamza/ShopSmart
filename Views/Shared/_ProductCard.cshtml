@@ -3,8 +3,12 @@
     var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
 }
 <article class="bg-surface-card border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors hover:border-primary">
-  <a asp-controller="Shop" asp-action="Product" asp-route-id="@Model.Id" class="block aspect-square bg-surface-muted overflow-hidden border-b border-outline-variant">
-    <img src="@Model.ImageUrl" alt="@Model.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-gutter-sm" />
+  <a asp-controller="Shop" asp-action="Product" asp-route-id="@Model.Id" class="relative block aspect-square bg-surface-muted overflow-hidden border-b border-outline-variant">
+    <img src="@Model.ImageUrl" alt="@Model.Title" loading="lazy" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" class="w-full h-full object-contain p-gutter-sm @(Model.Stock <= 0 ? "opacity-50 grayscale" : "")" />
+    @if (Model.Stock <= 0)
+    {
+      <span class="absolute top-gutter-sm left-gutter-sm inline-flex items-center gap-gutter-xs rounded-full bg-red-700 px-gutter-sm py-gutter-xs text-label-md font-bold text-white shadow"><span class="material-symbols-outlined text-label-md" aria-hidden="true">do_not_disturb_on</span>Out of stock</span>
+    }
   </a>
   <div class="p-gutter-md flex-1 flex flex-col">
     <div class="flex items-center justify-between gap-gutter-xs">
@@ -24,11 +28,18 @@
         </div>
     </div>
   </div>
-  <form asp-controller="Shop" asp-action="AddToCart" method="post" class="px-gutter-md pb-gutter-md">
-    <input type="hidden" name="productId" value="@Model.Id" />
-    <input type="hidden" name="returnUrl" value="@returnUrl" />
-    <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">
-      <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span> Add to cart
-    </button>
-  </form>
+  @if (Model.Stock > 0)
+  {
+    <form asp-controller="Shop" asp-action="AddToCart" method="post" class="px-gutter-md pb-gutter-md">
+      <input type="hidden" name="productId" value="@Model.Id" />
+      <input type="hidden" name="returnUrl" value="@returnUrl" />
+      <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary py-gutter-sm rounded font-label text-label-lg hover:bg-secondary/90">
+        <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span> Add to cart
+      </button>
+    </form>
+  }
+  else
+  {
+    <div class="px-gutter-md pb-gutter-md"><button type="button" disabled class="w-full inline-flex items-center justify-center gap-gutter-xs rounded bg-surface-muted py-gutter-sm font-label text-label-lg text-on-surface-muted cursor-not-allowed"><span class="material-symbols-outlined" aria-hidden="true">block</span>Out of stock</button></div>
+  }
 </article>
